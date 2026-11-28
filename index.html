@@ -7558,7 +7558,7 @@ function cpxConfetti(){const f=document.createDocumentFragment(),cs=["#ffd24a","
 function on(){try{return typeof SND!=='undefined'?!!SND.on:localStorage.getItem('colprimata_som')!=='0'}catch(e){return true}}
 function cl(){var o=q('yrm');o&&o.remove()}
 function op(){if(q('yrm'))return cl();var o=document.createElement('div');o.id='yrm';
-o.innerHTML='<div class="yb"><h3>Menu</h3><button data-y="s">'+(on()?'🔊 Som: ligado':'🔇 Som: desligado')+'</button><button data-y="rq">💠 Essência e Relíquias</button><button data-y="p">👤 Meu perfil</button><button data-y="onl">🌐 Online e comunidade</button><button data-y="lite">⚡ Modo leve / reduzir animações: '+(window.cpLite?'ligado':'desligado')+'</button><button data-y="a">🛠 Ajustes e Modo ADM</button><button data-y="x" class="g">Fechar</button><small>Criado por Yrogerg</small></div>';
+o.innerHTML='<div class="yb"><h3>Menu</h3><button data-y="s">'+(on()?'🔊 Som: ligado':'🔇 Som: desligado')+'</button><button data-y="rq">'+(window.cpRelLivre&&!window.cpRelLivre()?'🔒':'💠')+' Essência e Relíquias</button><button data-y="p">👤 Meu perfil</button><button data-y="onl">🌐 Online e comunidade</button><button data-y="lite">⚡ Modo leve / reduzir animações: '+(window.cpLite?'ligado':'desligado')+'</button><button data-y="a">🛠 Ajustes e Modo ADM</button><button data-y="x" class="g">Fechar</button><small>Criado por Yrogerg</small></div>';
 o.onclick=function(e){var b=e.target.closest('[data-y]');if(!b){if(e.target===o)cl();return}var k=b.dataset.y;
 if(k=='s'){try{if(typeof SND!=='undefined')SND.toggle()}catch(e){}b.textContent=on()?'🔊 Som: ligado':'🔇 Som: desligado'}
 else if(k=='x')cl();else if(k=='rq'){cl();window.cpRelOpen&&window.cpRelOpen()}else if(k=='onl'){cl();window.cpOpenOnlineHub&&window.cpOpenOnlineHub()}else if(k=='lite'){window.cpToggleLite&&window.cpToggleLite();cl();op()}else{cl();var t=q(k=='p'?'cpchip':'gear');if(t)t.click();else if(k=='p')alert('Entre na conta para abrir o perfil.')}};
@@ -9612,15 +9612,24 @@ D.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("[dat
 
 
 <script id="cp-nozoom">(()=>{const D=document,k=e=>e.preventDefault();["gesturestart","gesturechange","gestureend"].forEach(n=>D.addEventListener(n,k,{passive:false}));})();</script>
-<script id="cp-fit">(()=>{const D=document,H=D.documentElement;let tm=0;
-function fit(){tm=0;const m=D.getElementById("m");if(!m||D.hidden)return;
+<script id="cp-fit">(()=>{const D=document,H=D.documentElement;let tm=0,lw=innerWidth,touching=0,pend=0,tt=0;
+/* iPhone: innerHeight muda quando a barra do Safari sobe/desce (ao rolar/arrastar). Antes isso refazia o zoom a cada mudança e a tela tremia.
+   Agora: altura de referência fixa (svh), resize só de altura é ignorado, nada recalcula enquanto o dedo está na tela e a rolagem é preservada. */
+const probe=D.createElement("div");probe.setAttribute("aria-hidden","true");probe.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";(D.body||H).appendChild(probe);
+const vh=()=>probe.offsetHeight||innerHeight;
+function fit(){tm=0;if(touching){pend=1;return}pend=0;const m=D.getElementById("m");if(!m||D.hidden)return;
+const y=scrollY,sb=H.style.scrollBehavior;H.style.scrollBehavior="auto";
 const ks=[...m.children].filter(e=>e.tagName!=="NAV");ks.forEach(e=>e.style.zoom="");
 const on=m.querySelector("nav button.on"),k=on?on.textContent.trim():"";
-if(!on||/^(Coleção|Missões)/.test(k))return;
-let s=1;for(let i=0;i<5;i++){const h=H.scrollHeight;if(h-innerHeight<=1)break;s=Math.max(.6,s*innerHeight/h);ks.forEach(e=>e.style.zoom=s.toFixed(3));if(s<=.6)break}}
+if(on&&!/^(Coleção|Missões)/.test(k)){const V=vh();let s=1;for(let i=0;i<5;i++){const h=H.scrollHeight;if(h-V<=1)break;s=Math.max(.6,s*V/h);ks.forEach(e=>e.style.zoom=s.toFixed(3));if(s<=.6)break}}
+if(y>0&&Math.abs(scrollY-y)>1)scrollTo(0,y);H.style.scrollBehavior=sb}
 const go=()=>{clearTimeout(tm);tm=setTimeout(fit,120)};
 const m=D.getElementById("m");if(m)new MutationObserver(go).observe(m,{childList:true,subtree:true});
-addEventListener("resize",go);addEventListener("orientationchange",go);go()})();</script>
+addEventListener("resize",()=>{if(innerWidth!==lw){lw=innerWidth;go()}});addEventListener("orientationchange",()=>{lw=innerWidth;go()});
+D.addEventListener("touchstart",()=>{touching=1;clearTimeout(tt)},{passive:true,capture:true});
+const rel=()=>{clearTimeout(tt);tt=setTimeout(()=>{touching=0;if(pend)go()},300)};
+D.addEventListener("touchend",rel,{passive:true,capture:true});D.addEventListener("touchcancel",rel,{passive:true,capture:true});
+go()})();</script>
 <script id="cp-lite-anim">(()=>{const A=Element.prototype.animate;if(!A)return;Element.prototype.animate=function(k,o){if(window.cpLite)o=typeof o==="number"?1:Object.assign({},o,{duration:1,delay:0,endDelay:0,iterations:1});return A.call(this,k,o)}})();</script>
 
 <style id="cp-admin-rank-multipick-and-sss-solid-rgb-2026">
@@ -11004,9 +11013,10 @@ function shopTab(){const b=wk(),lim=Math.max(1,+CONFIG.esSemana||1);
 function paint(){const m=document.getElementById("rqm");if(!m)return;ini();const b=m.querySelector(".rqb"),y=b.scrollTop;
  const hoje=esHoje(),teto=+CONFIG.esTeto||0,pc=teto?Math.min(100,Math.round(hoje/teto*100)):0;
  b.innerHTML=`<div class="rqh"><i class="rqi">💠</i><div class="rqt"><b>Essência e Relíquias</b><small>Moeda dos modos especiais</small></div><span class="rqe">${eco$(S.es)}</span><button class="x" data-rq="x" aria-label="Fechar">✕</button></div><div class="rqg"><div class="rqgl"><span>Ganho hoje</span><b>${fmt(hoje)}<em>/${fmt(teto)}</em></b></div><div class="rqgb"><i style="width:${pc}%"></i></div><div class="rqu"><span>🏺 Relíquias</span><span>⚗️ Fusão Lendário ${eco$(CONFIG.esLend)}</span><span>⚗️ Fusão Mítico ${eco$(CONFIG.esMit)}</span><span>🛒 Loja de cartas</span></div></div><div class="tb"><button class="${V.tab=="r"?"on":""}" data-rq="tab:r">Relíquias</button><button class="${V.tab=="l"?"on":""}" data-rq="tab:l">Loja de Essência</button></div>${V.tab=="r"?relTab():shopTab()}`;b.scrollTop=y}
-function open(tab){ensureCss();ini();if(tab)V.tab=tab;V.pick=null;let m=document.getElementById("rqm");if(!m){m=document.createElement("div");m.id="rqm";m.innerHTML='<div class="rqb"></div>';document.body.append(m)}paint()}
+const relLivre=()=>{try{return !!(S.camp||(typeof AD!=="undefined"&&AD))}catch(e){return false}}; /* libera só ao terminar as arenas (S.camp), como os Modos Especiais; ADM também entra */
+function open(tab){if(!relLivre())return toast("🔒 Essência e Relíquias libera ao terminar todas as arenas.");ensureCss();ini();if(tab)V.tab=tab;V.pick=null;let m=document.getElementById("rqm");if(!m){m=document.createElement("div");m.id="rqm";m.innerHTML='<div class="rqb"></div>';document.body.append(m)}paint()}
 function close(){const m=document.getElementById("rqm");if(m)m.remove();try{if(tab=="a"&&typeof dkPaint=="function")dkPaint()}catch(e){}}
-function deckSlots(){const p=document.getElementById("dkp");if(!p)return;ensureCss();ini();const d=document.createElement("div");d.className="rqd";const eq=relEquip(),sl=Array.from({length:Q.slots},(_,k)=>{const x=eq[k];return x?`<button class="rqs on" data-rq="open" title="${esc(x.r.n)}" aria-label="${esc(x.r.n)}">${x.r.ic}</button>`:`<button class="rqs" data-rq="open" aria-label="Espaço vazio">+</button>`}).join("");
+function deckSlots(){const p=document.getElementById("dkp");if(!p)return;ensureCss();ini();const d=document.createElement("div");d.className="rqd";if(!relLivre()){d.innerHTML='<div class="rqh"><b>🔒 Relíquias</b><button data-rq="open">Bloqueado</button></div><small>Libera ao terminar todas as arenas.</small>';p.append(d);return}const eq=relEquip(),sl=Array.from({length:Q.slots},(_,k)=>{const x=eq[k];return x?`<button class="rqs on" data-rq="open" title="${esc(x.r.n)}" aria-label="${esc(x.r.n)}">${x.r.ic}</button>`:`<button class="rqs" data-rq="open" aria-label="Espaço vazio">+</button>`}).join("");
  d.innerHTML=`<div class="rqh"><b>💠 Relíquias</b><span>${eq.length}/${Q.slots}</span><button data-rq="open">Gerenciar</button></div><div class="rqr">${sl}</div><small>Valem fora das arenas com ranking.</small>`;p.append(d)}
 const equip=id=>{ini();if(S.rqe.includes(id))return;if(S.rqe.length>=Q.slots)return toast(`Os ${Q.slots} espaços estão cheios · toque numa relíquia equipada para retirar.`);S.rqe.push(id);save();paint()};
 const unequip=id=>{ini();S.rqe=S.rqe.filter(x=>x!=id);save();paint()};
@@ -11020,7 +11030,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-rq]");if(
  else if(a=="eq")equip(v);else if(a=="un")unequip(v);else if(a=="buy")buy(v);else if(a=="pick"){V.pick=+v;paint()}else if(a=="back"){V.pick=null;paint()}else if(a=="bc")buyCard(v)});
 document.addEventListener("input",e=>{if(e.target.id!="rqq")return;V.q=e.target.value;V.n=40;const l=document.getElementById("rqlist");if(l)l.innerHTML=listHtml()});
 if(typeof dkPaint=="function"){const o=dkPaint;window.dkPaint=function(){const r=o.apply(this,arguments);try{deckSlots()}catch(e){}return r}}
-Object.assign(window,{relEquip,relEco,relUnit,relIcons,esGain,cpRelOpen:open,RELIQUIAS:RL,relDesc:desc,relFlt:flt});
+Object.assign(window,{relEquip,relEco,relUnit,relIcons,esGain,cpRelOpen:open,cpRelLivre:relLivre,RELIQUIAS:RL,relDesc:desc,relFlt:flt});
 ini();
 })();
 </script>
