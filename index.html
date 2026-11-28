@@ -5377,13 +5377,13 @@ cfg.addEventListener("change",e=>{if(e.target.id=="ec")adxFc();if(e.target.id=="
 // ===== ARENAS (2D): seletor compacto · o botão da arena atual inicia a luta =====
 var A3={x:0,off:1};
 const A3C=["#d39a5b","#e17855","#65b6a1","#6fa5d9","#83b96b","#b58bd4","#d9788b","#de9b62","#8ca4b9"];
-function a3tap(){const c=Math.round(A3.x);if(c==S.ar)startArena();else if(c==S.ar+1&&bossOK())toast("👑 Chefe liberado! Toque em Desafiar chefe da arena para avançar.");else toast(c>S.ar?`🔒 Arena bloqueada · 🏆 ${fmt(TR[c])}`:"Você já passou por aqui · a luta acontece na arena atual")}
+function a3tap(){const c=Math.round(A3.x);if(c==S.ar)startArena();else if(c==S.ar+1&&bossOK())startArena(1);else toast(c>S.ar?`🔒 Arena bloqueada · 🏆 ${fmt(TR[c])}`:"Você já passou por aqui · a luta acontece na arena atual")}
 function a3go(){const h=$("a3");if(!h)return;
  if(A3.off){A3.x=S.ar;A3.off=0}
  const n=AR.length,c=Math.max(0,Math.min(n-1,Math.round(A3.x)));A3.x=c;
  const ready=c===S.ar+1&&bossOK(),[nome,emo]=AR[c],esc=v=>String(v??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
  const st=c===S.ar?"Arena atual":c<S.ar?"Arena concluída":ready?"👑 Chefe liberado":"🔒 "+fmt(TR[c])+" troféus";
- const ac=c===S.ar?"Lutar nesta arena":ready?"Chefe liberado":c<S.ar?"Arena concluída":"Arena bloqueada";
+ const ac=c===S.ar?"Lutar nesta arena":ready?"⚔ Desafiar chefe":c<S.ar?"Arena concluída":"Arena bloqueada";
  h.className="a3 on";h.style.setProperty("--a3c",A3C[c%A3C.length]);
  h.innerHTML=`<div class="a3d">${AR.map((_,i)=>`<i class="${i===c?"on":i<=S.ar?"ok":""}"></i>`).join("")}</div><div class="a3h"><button type="button" data-a3="-1" aria-label="Arena anterior"${c?"":" disabled"}>‹</button><div class="a3c"><span class="a3e">${esc(emo)}</span><b>${esc(nome)}</b><small>${st}</small></div><button type="button" data-a3="1" aria-label="Próxima arena"${c<n-1?"":" disabled"}>›</button></div><button type="button" class="a3b" data-a3go${c===S.ar||ready?"":" disabled"}>${ac}</button>`}
 document.addEventListener("click",e=>{const n=e.target.closest("[data-a3]");
