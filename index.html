@@ -3342,7 +3342,7 @@ const ST=[[133,50],[165,62],[208,78],[261,98],[325,122],[405,152],[507,190],[640
 const FRAG=ECO_OK&&ADM0.fr&&ADM0.fr.length==9?ADM0.fr:ECO.frag.slice(),CUSTO=ECO_OK&&ADM0.cu?ADM0.cu:ECO.pacote.custo,INICIO=ECO_OK&&ADM0.ini!=null?ADM0.ini:ECO.pacote.inicio;
 // CONFIG (v0.5): números do jogo num só lugar. admPin = PIN do modo ADM (mude aqui).
 // RECOMPENSAS (rebalanceadas): limiteDia = lutas por dia que dão prêmio · pacVit = vitórias para ganhar 1 pacote · mk = troféus por marco (e fragmentos do marco) · mkPacote = troféus por pacote de marco (100 = 1 pacote a cada marco) · diaria = fragmentos do login · mDia / mSem = fragmentos por missão diária / semanal · mDiaBonus = missões diárias para ganhar 1 pacote de bônus · mSemPac = pacotes por missão semanal · derrota = fragmentos por derrota · arenaPac = pacotes do chefe da arena 1 (+arenaPacMais a cada arena seguinte) · arenaFrag = fragmentos do chefe × número da arena · campPac / campFrag = prêmio do Campeão · gratisLivre = pacotes do dia sem jogar · gratisJogar = batalhas para liberar +1 pacote do dia (0.5 = 2 pacotes por batalha) · amigoFrag / amigoDia = prêmio e limite diário das lutas com amigo.
-const CONFIG=Object.assign({admPin:"",admPinHash:"689fb1d46f3a170058eed18c2e640653f33b4417c39d8d60e6c99aa8da805c5a",chefe:1.2,rewardRandomChance:0,imgKB:90,faixa:15,som:1,musica:1,botErro:40,botForca:5,botNivel:1,vidas:5,acoes:2,acaoIni:1,turnos:20,iaMs:1200,danoMult:1,vidaMult:1,turnoSeg:60,sumiuSeg:45},ECO.cfg); // admPin fica sempre vazio: no painel serve só para digitar um PIN novo
+const CONFIG=Object.assign({admPin:"",admPinHash:"689fb1d46f3a170058eed18c2e640653f33b4417c39d8d60e6c99aa8da805c5a",chefe:1.2,rewardRandomChance:0,imgKB:90,faixa:15,som:1,musica:1,botErro:40,botForca:5,botNivel:1,botReliq:1,vidas:5,acoes:2,acaoIni:1,turnos:20,iaMs:1200,danoMult:1,vidaMult:1,turnoSeg:60,sumiuSeg:45},ECO.cfg); // admPin fica sempre vazio: no painel serve só para digitar um PIN novo
 (()=>{const c0=ADM0.cfg||{},ek=Object.keys(ECO.cfg);Object.keys(c0).forEach(k=>{if(k=="admPin"||k=="admPinHash")return;if(ECO_OK||!ek.includes(k))CONFIG[k]=c0[k]});if(typeof c0.admPinHash=="string"&&/^[0-9a-f]{64}$/.test(c0.admPinHash))CONFIG.admPinHash=c0.admPinHash;else if(typeof c0.admPin=="string"&&c0.admPin.trim())CONFIG.admPinHash=sha256(c0.admPin.trim())})(); /* PIN antigo (texto) salvo no painel vira hash */if("bauVit" in CONFIG){if(!(ADM0.cfg&&ADM0.cfg.pacVit!=null))CONFIG.pacVit=CONFIG.bauVit;delete CONFIG.bauVit} // saves antigos usavam outro nome para esta regra
 // relógio: fuso fixo de Brasília (UTC−3); hora que volta para o passado é ignorada
 const nowT=()=>{const t=Date.now(),r=S.rl||0;return t>r?(S.rl=t):r},lnow=()=>nowT()-108e5;
@@ -5238,7 +5238,7 @@ adxD=(i,t,h)=>`<details class="fd" id="ds_${i}"><summary>${t}</summary>${h}</det
 adxB=(k,t,c="")=>`<button class="bt ${c}" data-k="@${k}">${t}</button>`,
 adxS=(i,l,h)=>cpFl(l,`<select id="${i}">${h}</select>`),
 adxT=(i,l,v,r)=>cpFl(l,`<textarea id="${i}" rows="${r}">${v}</textarea>`),
-adxL={esTeto:"Essência · teto diário ganho",esDesafio:"Essência · Desafio do dia",esTorreMin:"Essência · Torre por andar (mín.)",esTorreMax:"Essência · Torre por andar (máx.)",esTorreChefe:"Essência · Torre por chefe",esRun:"Essência · Run por vitória",esLend:"Essência · fusão para Lendário",esMit:"Essência · fusão para Mítico",esS:"Loja de Essência · preço do rank S",esSS:"Loja de Essência · preço do rank SS",esSSS:"Loja de Essência · preço do rank SSS",esSemana:"Loja de Essência · compras por semana de cada rank",diaFrag:"Desafio do dia · fragmentos base do prêmio",diaPac:"Desafio do dia · pacotes do prêmio (respeita o teto diário)",diaSeqPct:"Desafio do dia · +% de fragmentos por dia de sequência",diaSeqMax:"Desafio do dia · máx. de dias de sequência que contam",diaFolga:"Desafio do dia · dias perdidos que a sequência perdoa",diaSemPerda:"Desafio do dia · +% de fragmentos por vencer sem perder carta",diaEsSemPerda:"Desafio do dia · +Essência por vencer sem perder carta",torSSS:"Torre · chance (%) de cada chefe soltar uma SSS (sem garantia)",torSSSAndar:"Torre · andar mínimo para a chance de SSS",runFrag:"Run · fragmentos da 1ª vitória",runPacCada:"Run · vitórias para ganhar 1 pacote",vidas:"Vidas de cada jogador na luta",acoes:"Ações por turno",acaoIni:"Ações do primeiro turno",turnos:"Máximo de turnos da luta",iaMs:"Tempo de reação do rival (ms)",turnoSeg:"Duelo ao vivo · segundos por turno (0 = sem limite)",sumiuSeg:"Duelo ao vivo · segundos extras até poder vencer por abandono",danoMult:"Dano de todas as cartas na luta (×)",vidaMult:"Vida de todas as cartas na luta (×)",admPin:"Novo PIN do ADM (vazio = manter o atual; guardado só como hash)",tetoDia:"Teto diário de pacotes ganhos (grátis + vitórias + missões + marcos)",guardMax:"Máximo de pacotes guardados sem abrir",gratisHoras:"Horas para chegar 1 pacote grátis",gratisMax:"Pacotes grátis que acumulam (máx.)",cArena:"Arena que libera os ranks C, B e A (1 = livre)",sssLoja:"Loja de Essência: vender SSS (1 = ligado · 0 = desligado) · vale na etapa 3",limiteDia:"Lutas por dia que dão prêmio",pacVit:"Vitórias para ganhar 1 pacote",tw:"Troféus ganhos por vitória",tl:"Troféus perdidos por derrota",mk:"Troféus por marco (e fragmentos do marco)",mkPacote:"Troféus por pacote de marco",mkMax:"Teto de troféus dos marcos",chefeFinal:"Troféus do chefe final",chefe:"Força do chefe (×)",diaria:"Fragmentos do login diário",amigoFrag:"Fragmentos por luta com amigo",amigoDia:"Lutas com amigo por dia",derrota:"Fragmentos por derrota",nDia:"Missões diárias por dia",mDia:"Fragmentos por missão diária",mSem:"Fragmentos por missão semanal",mSemPac:"Pacotes por missão semanal",mDiaBonus:"Missões diárias para 1 pacote bônus",arenaPac:"Pacotes do chefe da arena 1",arenaPacMais:"Pacotes a mais por arena",arenaFrag:"Fragmentos do chefe × nº da arena",campPac:"Pacotes do Campeão",campFrag:"Fragmentos do Campeão",rewardRandomChance:"Chance de pacote aleatório nas recompensas (0–100%; 0 = pacote normal)",gratisLivre:"Pacotes do dia sem jogar",gratisJogar:"Pacotes do dia por batalha",imgKB:"Tamanho máx. da imagem (KB)",arf0:"Fragmentos da 1ª vitória de arena",arfK:"+ fragmentos a cada arena",fusArena:"Arena que libera as fusões (1 = livre)",sArena:"Arena que libera o rank S e acima (1 = livre)",fusMult:"Preço das fusões (× o padrão)",faixa:"Folga da faixa de status por rank (± %)",som:"Sons do jogo (1 = ligado, 0 = desligado)",musica:"Música de fundo (1 = ligada, 0 = desligada)",botErro:"Erro dos bots na Arena 1 (% de jogadas ao acaso · cai até 2% na Arena 8)",botForca:"Força extra dos bots por arena (%)",botNivel:"Nível de fusão dos bots (× · 0 = sem fusão)"},
+adxL={esTeto:"Essência · teto diário ganho",esDesafio:"Essência · Desafio do dia",esTorreMin:"Essência · Torre por andar (mín.)",esTorreMax:"Essência · Torre por andar (máx.)",esTorreChefe:"Essência · Torre por chefe",esRun:"Essência · Run por vitória",esLend:"Essência · fusão para Lendário",esMit:"Essência · fusão para Mítico",esS:"Loja de Essência · preço do rank S",esSS:"Loja de Essência · preço do rank SS",esSSS:"Loja de Essência · preço do rank SSS",esSemana:"Loja de Essência · compras por semana de cada rank",diaFrag:"Desafio do dia · fragmentos base do prêmio",diaPac:"Desafio do dia · pacotes do prêmio (respeita o teto diário)",diaSeqPct:"Desafio do dia · +% de fragmentos por dia de sequência",diaSeqMax:"Desafio do dia · máx. de dias de sequência que contam",diaFolga:"Desafio do dia · dias perdidos que a sequência perdoa",diaSemPerda:"Desafio do dia · +% de fragmentos por vencer sem perder carta",diaEsSemPerda:"Desafio do dia · +Essência por vencer sem perder carta",torSSS:"Torre · chance (%) de cada chefe soltar uma SSS (sem garantia)",torSSSAndar:"Torre · andar mínimo para a chance de SSS",runFrag:"Run · fragmentos da 1ª vitória",runPacCada:"Run · vitórias para ganhar 1 pacote",vidas:"Vidas de cada jogador na luta",acoes:"Ações por turno",acaoIni:"Ações do primeiro turno",turnos:"Máximo de turnos da luta",iaMs:"Tempo de reação do rival (ms)",turnoSeg:"Duelo ao vivo · segundos por turno (0 = sem limite)",sumiuSeg:"Duelo ao vivo · segundos extras até poder vencer por abandono",danoMult:"Dano de todas as cartas na luta (×)",vidaMult:"Vida de todas as cartas na luta (×)",admPin:"Novo PIN do ADM (vazio = manter o atual; guardado só como hash)",tetoDia:"Teto diário de pacotes ganhos (grátis + vitórias + missões + marcos)",guardMax:"Máximo de pacotes guardados sem abrir",gratisHoras:"Horas para chegar 1 pacote grátis",gratisMax:"Pacotes grátis que acumulam (máx.)",cArena:"Arena que libera os ranks C, B e A (1 = livre)",sssLoja:"Loja de Essência: vender SSS (1 = ligado · 0 = desligado) · vale na etapa 3",limiteDia:"Lutas por dia que dão prêmio",pacVit:"Vitórias para ganhar 1 pacote",tw:"Troféus ganhos por vitória",tl:"Troféus perdidos por derrota",mk:"Troféus por marco (e fragmentos do marco)",mkPacote:"Troféus por pacote de marco",mkMax:"Teto de troféus dos marcos",chefeFinal:"Troféus do chefe final",chefe:"Força do chefe (×)",diaria:"Fragmentos do login diário",amigoFrag:"Fragmentos por luta com amigo",amigoDia:"Lutas com amigo por dia",derrota:"Fragmentos por derrota",nDia:"Missões diárias por dia",mDia:"Fragmentos por missão diária",mSem:"Fragmentos por missão semanal",mSemPac:"Pacotes por missão semanal",mDiaBonus:"Missões diárias para 1 pacote bônus",arenaPac:"Pacotes do chefe da arena 1",arenaPacMais:"Pacotes a mais por arena",arenaFrag:"Fragmentos do chefe × nº da arena",campPac:"Pacotes do Campeão",campFrag:"Fragmentos do Campeão",rewardRandomChance:"Chance de pacote aleatório nas recompensas (0–100%; 0 = pacote normal)",gratisLivre:"Pacotes do dia sem jogar",gratisJogar:"Pacotes do dia por batalha",imgKB:"Tamanho máx. da imagem (KB)",arf0:"Fragmentos da 1ª vitória de arena",arfK:"+ fragmentos a cada arena",fusArena:"Arena que libera as fusões (1 = livre)",sArena:"Arena que libera o rank S e acima (1 = livre)",fusMult:"Preço das fusões (× o padrão)",faixa:"Folga da faixa de status por rank (± %)",som:"Sons do jogo (1 = ligado, 0 = desligado)",musica:"Música de fundo (1 = ligada, 0 = desligada)",botErro:"Erro dos bots na Arena 1 (% de jogadas ao acaso · cai até 2% na Arena 8)",botForca:"Força extra dos bots por arena (%)",botNivel:"Nível de fusão dos bots (× · 0 = sem fusão)",botReliq:"Relíquias dos bots nos modos especiais (× · 0 = sem relíquias)"},
 adxPo=()=>adxO(P,p=>`<option value="${p.id}">${p.e} ${p.n}</option>`),
 adxCo=()=>adxO(ALL,c=>`<option value="${c.id}">${R[c.r][0]} · ${c.n}</option>`),
 adxEd=()=>adxD("c","✏️ Editar cartas",adxS("ec","Carta",`<option value="__">➕ Nova carta…</option>`+adxCo())+adxI("en","Nome")+adxS("er","Rank",adxO(R,(r,i)=>`<option value="${i}">${r[0]}</option>`))+adxS("eel","Elemento 1",ELOPT)+adxS("eel2","Elemento 2 (opcional)",ELOPT2)+`<div id="cp-card-el-preview"></div>`+cpFl("Tribo / família (opcional)",'<input id="etb" maxlength="24" placeholder="Dragões, Bestas, Humanos, Espíritos…">')+`<p class="mut" style="margin:-4px 0 8px;text-transform:none;letter-spacing:0">Use o mesmo nome nas cartas que pertencem à família. A partir de 2 cartas no deck, a sinergia é ativada.</p>`+adxS("ek2","Pacote",adxPo()+'<option value="ind">🎉 Sem pacote · carta especial</option>')+adxI("ehp","Vida","","number")+adxI("eatk","Dano","","number")+adxI("ech","Chance % (vazio = automática)","","number")+adxT("eh","História","",3)+adxI("ebk","Verso desta carta (link da imagem 3:4 · vazio = o do pacote)")+cpFl("Ou envie a imagem do verso desta carta",'<input id="fbk" type="file" accept="image/*">')+adxI("ega","Ganha de prêmio ao chegar na arena (0 = não ganha)","","number")+adxS("ecv","Visibilidade na coleção",'<option value="all">👁️ Aparece na coleção de todos</option><option value="owned">🔒 Só aparece para quem possui a carta</option>')+`<p class="mut" style="margin:-4px 0 10px;text-transform:none;letter-spacing:0">Use “Só aparece para quem possui” em cartas especiais ou exclusivas. Quem ainda não ganhou não verá espaços faltando no álbum, e a carta fica fora dos sorteios públicos de pacotes, loja, Raid e bots.</p>`+cpFl("Nova imagem (opcional)",'<input id="fj" type="file" accept="image/*">')+`<p class="mut" style="margin:12px 0 2px">✨ Habilidades desta carta (desmarque para remover)</p><div id="qab">${qabHtml(ALL[0]&&ALL[0].id)}</div>`+adxS("qad","",`<option value="">➕ Adicionar habilidade…</option><optgroup label="Modelos prontos (só desta carta)">${hxEx.map((h,i)=>`<option value="m${i}">${h[0]}</option>`).join("")}</optgroup><optgroup label="Biblioteca">${ADM.ab.filter(a=>!a.solo).map(a=>`<option value="l${a.id}">${a.el&&a.el!=="carta"?elEls(a).map(k=>EL[k]+" "+ELN[k]).join(" / ")+" · ":"🃏 "}${a.n}</option>`).join("")}</optgroup>`)+`<label class="yck"><input type="checkbox" id="adr2" checked> 📦 Se for carta nova: guardar sem lançar</label>`+adxB("sc","💾 Salvar carta e habilidades")+adxB("dc","Excluir carta","gh")),
@@ -5568,7 +5568,7 @@ if(!document.querySelector('meta[name="theme-color"]')){const t=document.createE
 const T={ds_l:["🚀","Lançamentos","Guarde cartas e lance tudo de uma vez"],ds_p:["📊","Painel","Resumo, verificação e simulador"],ds_x:["🃏","Exemplos por rank","Vida, dano e chance de cada rank"],ds_c:["✏️","Cartas","Editar e criar cartas"],ds_h:["✨","Habilidades","Montar efeitos e dar às cartas"],ds_k:["📦","Pacotes","Preço, chances e destaque"],ds_v:["🎨","Visual do pacote","Foto, formato, cor e textos"],ds_r:["💎","Economia","Valores, prêmios, missões, presentes e loja"],ds_b:["⚔️","Batalhas","Regras, troféus, chefes, arenas e Boss Raid"],ds_m:["📋","Missões","Diárias, semanais e coleção"],ds_g:["🧪","Testes","Troféus, arenas, itens e reiniciar o save"],ds_s:["💾","Sistema","Backup, testes e exclusões"],ds_i:["📥","Importar ficha","Colar a ficha criada pela IA"],ds_z:["🗑️","Excluir","Várias cartas, pacotes ou jogadores de uma vez"],ds_e:["🔥","Elementos","Defina até dois elementos por carta"],ds_t:["🎁","Presentes","Cartas, pacotes ou fragmentos"],ds_q:["🏅","Prêmios de carta","Cartas de prêmio em missões e batalhas"],ds_st:["🎴","Cartas iniciais","Escolha as 12 cartas entregues a jogadores novos"]},
 FT={ds_v:["@sv","Salvar visual"],ds_c:["@sc","Salvar carta"],ds_h:["@hs","Salvar habilidade"],ds_k:["@sk","Salvar pacote"],ds_r:["@sr","Salvar regras"],ds_b:["@sr","Salvar regras"],ds_m:["@sr","Salvar regras"],ds_s:["@sr","Salvar regras"],ds_st:["@st","Salvar 12 cartas iniciais"]},
 GR={ds_r:[["Fragmentos e preços",["rfr","rcu","rini","rrc","cf_fusMult","cf_sssLoja"]],["Pacotes grátis e login",["cf_diaria","cf_pacVit","cf_gratisHoras","cf_gratisMax","cf_gratisLivre","cf_gratisJogar","cf_tetoDia","cf_guardMax","cf_rewardRandomChance"]],["Prêmios das lutas",["cf_limiteDia","cf_derrota","cf_arf0","cf_arfK","cf_amigoFrag","cf_amigoDia"]],["Prêmios de arena e campeão",["cf_arenaPac","cf_arenaPacMais","cf_arenaFrag","cf_campPac","cf_campFrag"]],["Ranking semanal",["wr1pk","wr1fr","wr2pk","wr2fr","wr3pk","wr3fr"]]],
-ds_b:[["Troféus",["cf_tw","cf_tl","cf_mk","cf_mkPacote","cf_mkMax"]],["Duelo ao vivo",["cf_turnoSeg","cf_sumiuSeg"]],["Chefes",["cf_chefe","cf_chefeFinal"]],["Arenas e força das cartas",["rtr","ran","rst"]],["Liberações por arena",["cf_fusArena","cf_cArena","cf_sArena"]],["Faixa de status por rank",["cf_faixa"]],["Bots de batalha",["cf_botErro","cf_botForca","cf_botNivel"]]],
+ds_b:[["Troféus",["cf_tw","cf_tl","cf_mk","cf_mkPacote","cf_mkMax"]],["Duelo ao vivo",["cf_turnoSeg","cf_sumiuSeg"]],["Chefes",["cf_chefe","cf_chefeFinal"]],["Arenas e força das cartas",["rtr","ran","rst"]],["Liberações por arena",["cf_fusArena","cf_cArena","cf_sArena"]],["Faixa de status por rank",["cf_faixa"]],["Bots de batalha",["cf_botErro","cf_botForca","cf_botNivel","cf_botReliq"]]],
 ds_m:[["Missões",["cf_nDia","cf_mDia","cf_mSem","cf_mSemPac","cf_mDiaBonus"]],["Listas de missões",["rdp","rwp","rmc"]]],
 ds_s:[["Sistema",["cf_admPin","cf_imgKB","cf_som","cf_musica"]],["Conteúdo do jogo",["cc","fcc"]]],
 ds_k:[["Pacote em destaque",["ad"]]]},
@@ -10950,12 +10950,12 @@ function relUnit(u,rel,o){
    const m=MM(lv),b=r.b||{};A+=(b.atk||0)*m;H+=(b.hp||0)*m;D+=(b.df||0)*m;C+=(b.cr||0)*m;G+=(b.rg||0)*m;
    if(r.ps)P.push({n:r.n,tr:r.ps.tr,ef:[psEf(r,r.ps.tr,m)]});
   });
-  A=Math.max(T.hpMin,Math.min(T.atk,A));H=Math.max(T.hpMin,Math.min(T.hp,H));
+  const cp=Math.min(1,...rel.map(e=>e&&e.cap>0?e.cap:1));A=Math.max(T.hpMin,Math.min(T.atk*cp,A));H=Math.max(T.hpMin,Math.min(T.hp*cp,H));
   if(A)u.atk=Math.max(1,Math.round(u.atk*(1+A/100)));
   if(H){u.mx=Math.max(1,Math.round(u.mx*(1+H/100)));u.hp=u.mx}
-  if(D>0)u.bf.push({k:"df",p:Math.min(D,T.df),n:999});
-  if(C>0)u.bf.push({k:"cr",p:Math.min(C,T.cr),n:999});
-  if(G>0)u.bf.push({k:"rg",p:Math.min(G,T.rg),n:999});
+  if(D>0)u.bf.push({k:"df",p:Math.min(D,T.df*cp),n:999});
+  if(C>0)u.bf.push({k:"cr",p:Math.min(C,T.cr*cp),n:999});
+  if(G>0)u.bf.push({k:"rg",p:Math.min(G,T.rg*cp),n:999});
   if(P.length)u.ps=(u.ps||[]).concat(P);
  }catch(e){console.warn("relíquias",e)}
  return u}
@@ -11030,7 +11030,46 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-rq]");if(
  else if(a=="eq")equip(v);else if(a=="un")unequip(v);else if(a=="buy")buy(v);else if(a=="pick"){V.pick=+v;paint()}else if(a=="back"){V.pick=null;paint()}else if(a=="bc")buyCard(v)});
 document.addEventListener("input",e=>{if(e.target.id!="rqq")return;V.q=e.target.value;V.n=40;const l=document.getElementById("rqlist");if(l)l.innerHTML=listHtml()});
 if(typeof dkPaint=="function"){const o=dkPaint;window.dkPaint=function(){const r=o.apply(this,arguments);try{deckSlots()}catch(e){}return r}}
-Object.assign(window,{relEquip,relEco,relUnit,relIcons,esGain,cpRelOpen:open,cpRelLivre:relLivre,RELIQUIAS:RL,relDesc:desc,relFlt:flt});
+/* ───────── RELÍQUIAS DOS BOTS · só nos modos especiais (run, torre, dia) ─────────
+ * Cresce com o progresso, como as fusões dos bots: no começo quase nenhuma, depois mais relíquias e níveis maiores.
+ * Elite: +chance e +1 nível · Chefe da Torre: pelo menos 2, uma temática do elemento dele · Desafio do dia: 1 ou 2, conforme o tier das regras.
+ * Teto do bot sobe com o progresso: 50% do teto do jogador no começo → 100% (sem trava) na vitória 30 da Run, andar 100 da Torre ou 30 dias de sequência no Desafio do dia (elite/chefe: +10%).
+ * Devolve {rel,comp}: comp (<1) reduz a força extra do bot no começo e some quando o progresso chega ao topo.
+ * Ajuste no ADM: botReliq (× · 0 = bots sem relíquias). */
+function relBot(deck,o){
+ try{
+  o=o||{};const K=Number.isFinite(+CONFIG.botReliq)?+CONFIG.botReliq:1;
+  if(K<=0||!deck||!deck.length)return null;
+  const mode=o.mode||"",p=Math.max(0,+o.p||0),rnd=o.rnd||Math.random,cards=deck.map(x=>x.c).filter(Boolean);
+  if(!cards.length)return null;
+  let ch,L;
+  if(mode=="run"){ch=[(p-2)*.14,(p-6)*.09,(p-12)*.06];L=Math.floor(p/4)}
+  else if(mode=="torre"){ch=[(p-4)*.05,(p-12)*.03,(p-25)*.02];L=Math.floor(p/10)}
+  else{const t=Math.max(0,Math.min(3,+o.t||0));ch=[1,t>=2||p>=5?1:t>=1?.4:0,p>=12?1:0];L=(t>=3?2:t>=1?1:0)+Math.floor(p/6)}
+  if(o.elite)ch=ch.map(c=>c+.25);
+  const mx=mode=="dia"?1:.95;let n=0;
+  for(let i=0;i<3;i++){if(rnd()<Math.min(mx,Math.max(0,ch[i]*K)))n++;else break}
+  if(o.boss)n=Math.min(3,Math.max(2,n)+(rnd()<.35?1:0));
+  if(n<1)return null;
+  const Lm=Math.min(MAXL,Math.max(0,Math.round(L*K))+(o.elite?1:0)+(o.boss?1:0));
+  const pr=Math.min(1,p/(mode=="run"?30:mode=="torre"?100:30)),capv=Math.min(1,.5+.5*pr+(o.elite||o.boss?.1:0));
+  const ok=r=>{const f=r.f||{};if(r.cat=="eco"||r.cat=="ris")return 0;if(r.cat=="exc"&&(f.only!=mode||!r.b))return 0;if(f.only&&f.only!=mode)return 0;return 1};
+  const frac=r=>{const f=r.f||{};if(f.el==null&&f.r0==null&&f.r1==null)return 1;return cards.filter(c=>(f.el==null||elEls(c).includes(f.el))&&(f.r0==null||c.r>=f.r0)&&(f.r1==null||c.r<=f.r1)).length/cards.length};
+  const W={ele:3,ger:2,gat:2,exc:1};
+  let pool=RL.filter(ok).map(r=>{const fr=frac(r);return{r,fr,w:(W[r.cat]||1)*(fr>=.3?fr:0)}}).filter(x=>x.w>0);
+  const got=[],take=x=>{pool=pool.filter(y=>y!==x);got.push(x)};
+  if(o.el){const th=pool.filter(x=>x.r.cat=="ele"&&x.r.f.el==o.el);if(th.length)take(th[rnd()*th.length|0])}
+  while(got.length<n&&pool.length){let t=pool.reduce((a,x)=>a+x.w,0)*rnd(),i=0;while(i<pool.length-1&&(t-=pool[i].w)>0)i++;take(pool[i])}
+  if(!got.length)return null;
+  const rel=got.map(x=>{const q=rnd();return{r:x.r,lv:Math.max(0,Lm-(q<.45?0:q<.8?1:2)),cap:capv}});
+  let A=0,H=0,D=0,C=0,ps=0;
+  got.forEach((x,i)=>{const m=MM(rel[i].lv),b=x.r.b||{};A+=(b.atk||0)*m*x.fr;H+=(b.hp||0)*m*x.fr;D+=(b.df||0)*m*x.fr;C+=(b.cr||0)*m*x.fr;if(x.r.ps)ps++});
+  const T=Q.teto,cp=capv;A=Math.min(T.atk*cp,Math.max(0,A));H=Math.min(T.hp*cp,Math.max(0,H));
+  const gain=(1+A/100)*(1+H/100)-1+Math.min(D,T.df*cp)/100*.3+Math.min(C,T.cr*cp)/100*.4+ps*.04;
+  return{rel,comp:Math.pow(1+.6*(1-pr)*gain,-.5)};
+ }catch(e){console.warn("relBot",e);return null}
+}
+Object.assign(window,{relBot,relEquip,relEco,relUnit,relIcons,esGain,cpRelOpen:open,cpRelLivre:relLivre,RELIQUIAS:RL,relDesc:desc,relFlt:flt});
 ini();
 })();
 </script>
@@ -11131,7 +11170,8 @@ function go(){
   if(e.length<12)return toast("O rival precisa de 12 cartas diferentes. Revise o catálogo no ADM.");
   u.forEach(x=>{x.s=(x.s||1)*mult(rs,"me",x.c)});
   const m=document.getElementById("ddm");m&&m.remove();cfgOff();cfgOn(rs);
-  zgo({n:"Você",u,rel:typeof relEquip=="function"?relEquip():[]},{n:"Desafio do dia",u:e},{modo:"dia",k:8,ai:IA[8],dd:rs.map(r=>r.id)});
+  const sdr=(()=>{let a=day()|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})(),sq=typeof seqAtual=="function"?seqAtual():0,br=typeof relBot=="function"?relBot(e,{mode:"dia",p:sq,t:Math.max(0,...rs.map(r=>r.t||0)),rnd:sdr}):null;e.forEach(x=>x.s=(x.s||1)*(1+Math.min(30,sq)*.005)*(br?br.comp:1));
+  zgo({n:"Você",u,rel:typeof relEquip=="function"?relEquip():[]},{n:"Desafio do dia",u:e,rel:br?br.rel:undefined},{modo:"dia",k:8,ai:IA[8],dd:rs.map(r=>r.id)});
   if(BT&&BT.o&&BT.o.modo=="dia"){BT.ai=true;BT.v=0;BT.lv=0;try{zr();aiRun()}catch(x){}}else cfgOff();
  }catch(x){cfgOff();console.warn("desafio do dia",x);toast("⚠️ Não foi possível iniciar o desafio.")}}
 /* ───────── FIM DA BATALHA ───────── */
@@ -11243,11 +11283,11 @@ function rival(f,u,sp){
 /* ───────── BATALHA ───────── */
 function go(){
  try{if(!(S.camp||(typeof AD!="undefined"&&AD)))return toast("🔒 Termine todas as arenas para liberar.");
-  const t=ini(),f=t.f,u=mineDeck();if(!u)return;const bs=boss(f),sp=bs?tipo(f)[4]:null,e=rival(f,u,sp);
+  const t=ini(),f=t.f,u=mineDeck();if(!u)return;const bs=boss(f),sp=bs?tipo(f)[4]:null,e=rival(f,u,sp),br=typeof relBot=="function"&&!(sp&&sp.deck=="mirror")?relBot(e,{mode:"torre",p:f,boss:!!bs,el:sp&&sp.deck=="el"?EKS[(Math.floor(f/T.bossCada)-1)%EKS.length]:null}):null;if(br)e.forEach(x=>x.s=(x.s||1)*br.comp);
   if(e.length<12)return toast("O rival precisa de 12 cartas diferentes. Revise o catálogo no ADM.");
   if(sp&&sp.me)u.forEach(x=>{x.s=(x.s||1)*mulC(sp.me,x.c)});
   const m=document.getElementById("twm");m&&m.remove();cfgOff();cfgOn(sp&&sp.cfg);
-  zgo({n:"Você",u,rel:typeof relEquip=="function"?relEquip():[]},{n:(bs?"Chefe · "+bnome(f):"Andar "+f),u:e},{modo:"torre",k:8,ai:IA[8],tw:f});
+  zgo({n:"Você",u,rel:typeof relEquip=="function"?relEquip():[]},{n:(bs?"Chefe · "+bnome(f):"Andar "+f),u:e,rel:br?br.rel:undefined},{modo:"torre",k:8,ai:IA[8],tw:f});
   if(BT&&BT.o&&BT.o.modo=="torre"){BT.ai=true;BT.v=0;BT.lv=0;try{if(sp&&sp.post)sp.post(BT);zr();aiRun()}catch(x){console.warn("torre",x)}}else cfgOff();
  }catch(x){cfgOff();console.warn("torre",x);toast("⚠️ Não foi possível iniciar o andar.")}}
 const z2=zend2;zend2=function(){const B=BT;if(B&&B.o&&B.o.modo=="torre")return fim(B);return z2.apply(this,arguments)};
@@ -11388,7 +11428,8 @@ function go(){
   if(e.length<4)return toast("O rival precisa de cartas. Revise o catálogo no ADM.");
   const md=document.getElementById("rnm");md&&md.remove();
   const rel=(typeof relEquip=="function"?relEquip():[]).concat(RN.rl.map(id=>({r:rlById(id),lv:0})).filter(x=>x.r));
-  zgo({n:"Você",u,rel},{n:(RN.el?"Elite · ":"")+"Run · luta "+(RN.w+1),u:e},{modo:"run",k,ai:IA[k],rn:RN.w+1});
+  const br=typeof relBot=="function"?relBot(e,{mode:"run",p:RN.w,elite:!!RN.el}):null;if(br)e.forEach(x=>x.s=(x.s||1)*br.comp);
+  zgo({n:"Você",u,rel},{n:(RN.el?"Elite · ":"")+"Run · luta "+(RN.w+1),u:e,rel:br?br.rel:undefined},{modo:"run",k,ai:IA[k],rn:RN.w+1});
   if(BT&&BT.o&&BT.o.modo=="run"){BT.ai=true;BT.v=0;BT.lv=0;try{applyMods(BT);zr();aiRun()}catch(x){console.warn("run",x)}}
  }catch(x){console.warn("run",x);toast("⚠️ Não foi possível iniciar a luta.")}}
 const z2=zend2;zend2=function(){const B=BT;if(B&&B.o&&B.o.modo=="run")return fim(B);return z2.apply(this,arguments)};
@@ -12572,7 +12613,7 @@ const TABS=[
   {t:"⚔️ Regras da luta",ids:["cf_vidas","cf_acoes","cf_acaoIni","cf_turnos","cf_iaMs","cf_danoMult","cf_vidaMult","cf_turnoSeg","cf_sumiuSeg"]},
   {t:"🏆 Troféus e chefes",ids:["cf_tw","cf_tl","cf_mk","cf_mkPacote","cf_mkMax","cf_chefe","cf_chefeFinal"]},
   {t:"🏟️ Arenas e força das cartas",ids:["rtr","ran","rst","cf_fusArena","cf_cArena","cf_sArena","cf_faixa"]},
-  {t:"🤖 Bots",ids:["cf_botErro","cf_botForca","cf_botNivel"]}]},
+  {t:"🤖 Bots",ids:["cf_botErro","cf_botForca","cf_botNivel","cf_botReliq"]}]},
  {id:"tools",ico:"🧰",t:"Ferramentas",d:"Presentes, testes, painel, backup, PIN e reinício",hc:"#b58bd4",secs:[
   {t:"🎁 Presentes para jogadores",page:"ds_t"},
   {t:"🧪 Dar e testar no meu save",page:"ds_g"},
