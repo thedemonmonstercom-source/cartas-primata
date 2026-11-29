@@ -799,7 +799,7 @@ body:has(#cfg:not([hidden])) #cpchip{display:none}#cpchip{position:fixed;right:8
 .zqt{grid-area:t}.zql{grid-area:l}.zqc{grid-area:c;display:grid;align-content:center}.zqr{grid-area:r}.zqb{grid-area:b}
 .zqp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.zqp.b{grid-template-columns:3fr 2fr}
 .zq{display:grid;gap:4px;align-content:start;min-width:0;padding:5px;border-radius:12px;background:#ffffff0a;box-shadow:0 0 0 1px #ffffff12}
-.zq.on{box-shadow:0 0 0 2px var(--ac)}.zq.ko{opacity:.35;pointer-events:none}
+.zq.on{box-shadow:0 0 0 2px var(--ac)}.zq.ko{opacity:.35;pointer-events:none}.zq.shl{outline:2px solid #5cc8ff;outline-offset:1px;box-shadow:0 0 14px #5cc8ff66}
 .zqh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 4px;font-size:.58rem;line-height:1.3}
 .zqh b{flex:1 1 100%;font-size:.68rem;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zq:not(.me) .zrow{grid-template-columns:repeat(3,1fr);gap:3px}
@@ -3404,10 +3404,11 @@ const custoCarta=(c,lv)=>(c.r|0)+1, // ORÇAMENTO DE PODER: o custo é o rank da
 custoDeck=d=>(d||[]).reduce((s,x)=>s+custoCarta(x.c,x.lv),0), // d = lista de {c,lv}, como mineDeck()
 orcamentoAuto=d=>{const f=+(CONFIG.b2&&CONFIG.b2.orcFixo);return f>0?Math.round(f):30}; // limite total: 30 pontos (ajustável em CONFIG.b2.orcFixo)
 window.b2Pick=function(o){ // TELA "Escolha suas 6 cartas" (Batalha 2.0). o={deck,bud,limite,onOk(sel,info),onCancel}; sem cronômetro · cabe inteira na tela, sem rolagem
- o=o||{};const deck=o.deck||mineDeck();if(!deck)return;
+ o=o||{};let deck=ALL.filter(c=>(S.inv[c.id]||0)>0&&!rkLock(c.r)&&(!o.capC||c.r<=3)).map(c=>({c,lv:lvl(c)})).sort((a,b)=>b.c.r-a.c.r||b.lv-a.lv||String(a.c.n).localeCompare(String(b.c.n))); // v2.1: escolhe as 6 entre TODAS as cartas da coleção (não só do deck de 12)
+ if(deck.length<6&&o.deck)deck=o.deck;if(deck.length<6){toast("Você precisa de pelo menos 6 cartas na coleção.");return}
  const bud=!!o.bud,lim=bud?(o.limite>0?Math.round(o.limite):orcamentoAuto(deck)):0,cost=x=>custoCarta(x.c,x.lv);let sel=[];
  {const old=document.getElementById("b2css");old&&old.remove()}
- if(!document.getElementById("b2cssPick")){const st=document.createElement("style");st.id="b2cssPick";st.textContent=`#b2p{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:8px;background:#0a0e18;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);box-sizing:border-box;height:100vh;height:100dvh;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+ if(!document.getElementById("b2cssPick")){const st=document.createElement("style");st.id="b2cssPick";st.textContent=`#b2p{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;gap:8px;background:#0a0e18;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);box-sizing:border-box;height:100vh;height:100dvh;overflow:hidden;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 #b2p>*{flex:none;width:100%;max-width:640px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 #b2p .b2h{display:flex;justify-content:space-between;align-items:center;font-size:1.05rem;font-weight:900}#b2p .b2n{padding:3px 12px;border-radius:99px;background:#2a3350;font-size:.9rem}#b2p .b2n.ok{background:#1f7a46}
 #b2p .b2pw{background:#131a2e;border:1px solid #26314f;border-radius:12px;padding:8px 10px;display:grid;gap:5px}
@@ -3420,28 +3421,27 @@ window.b2Pick=function(o){ // TELA "Escolha suas 6 cartas" (Batalha 2.0). o={dec
 #b2p .b2s{position:relative;min-width:0;border-radius:10px}#b2p .b2s.em{aspect-ratio:3/4;border:2px dashed #3a4666;background:#10172a;display:flex;align-items:center;justify-content:center;color:#52608a;font-weight:900;font-size:1rem}
 #b2p .b2s .cd{width:100%;cursor:pointer}#b2p .b2s .b2k{left:2px;top:2px;font-size:.6rem;padding:0 4px}
 #b2p .b2s button{position:absolute;top:-6px;right:-5px;width:20px;height:20px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:.7rem;line-height:20px;padding:0;z-index:4}
-#b2p .b2m{flex:1 1 0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:5px;box-sizing:border-box}#b2p .b2g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-content:center;align-content:center}
+#b2p .b2m{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:block;padding:5px;box-sizing:border-box}#b2p .b2g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;justify-content:center;align-content:start}
 #b2p .b2c{position:relative;border-radius:12px;min-width:0;cursor:pointer}#b2p .b2c.sel{outline:3px solid #ffd24a;outline-offset:1px}#b2p .b2c.dim{opacity:.3;filter:grayscale(.7)}
 #b2p .b2k{position:absolute;left:4px;top:4px;z-index:3;background:#000c;border:1px solid var(--rc,#fff);border-radius:8px;padding:1px 6px;font-size:.72rem;font-style:normal;font-weight:800;line-height:1.3}
 #b2p .b2ck{position:absolute;right:4px;top:4px;z-index:3;background:#ffd24a;color:#000;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-style:normal;font-weight:900;font-size:.8rem}
 #b2p .b2f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:8px}`;document.head.append(st)}
  const old=document.getElementById("b2p");old&&old.remove();const el=document.createElement("div");el.id="b2p";document.body.append(el);
- const fit=()=>{const m=el.querySelector(".b2m"),g=el.querySelector(".b2g");if(!m||!g)return;const W=m.clientWidth-10,H=m.clientHeight-10,n=deck.length,gap=6;if(W<40||H<40||!n)return;
-  let best=null;for(let c=2;c<=Math.min(8,n);c++){const r=Math.ceil(n/c),w=Math.min((W-(c-1)*gap)/c,((H-(r-1)*gap)/r)*.75);if(!best||w>best.w)best={c,w}}
-  const w=Math.max(36,Math.floor(best.w));g.style.gridTemplateColumns=`repeat(${best.c},${w}px)`;g.style.gridAutoRows=Math.round(w/.75)+"px"},
+ const fit=()=>{const m=el.querySelector(".b2m"),g=el.querySelector(".b2g");if(!m||!g)return;const W=m.clientWidth-10,gap=6;if(W<40)return;
+  const c=W<430?4:W<560?5:6,w=Math.floor((W-(c-1)*gap)/c);g.style.gridTemplateColumns=`repeat(${c},${w}px)`;g.style.gridAutoRows=Math.round(w/.75)+"px"},
  onR=()=>{if(!el.isConnected){window.removeEventListener("resize",onR);window.visualViewport&&window.visualViewport.removeEventListener("resize",onR);return}fit()};
  window.addEventListener("resize",onR);window.visualViewport&&window.visualViewport.removeEventListener&&window.visualViewport.addEventListener("resize",onR);
  const cardHtml=(x)=>{const L=Math.min(x.lv||0,5),rad=cardRadius(L);return `<div style="--l:${L};--card-rx:${rad.x.toFixed(2)}%;--card-ry:${rad.y.toFixed(2)}%">${card(x.c,"",0,0,"",x.lv)}</div>`},
  rk=x=>`style="--rc:${R[x.c.r][1]}"`;
  const tot=()=>sel.reduce((s,i)=>s+cost(deck[i]),0),paint=()=>{
-  const t=tot(),over=bud&&t>lim,ok=sel.length==6&&!over;
+  const t=tot(),over=bud&&t>lim,ok=sel.length==6&&!over,sc0=el.querySelector(".b2m"),st0=sc0?sc0.scrollTop:0;
   el.innerHTML=`<div class="b2h"><span>Escolha suas 6 cartas</span><span class="b2n${sel.length==6?" ok":""}">${sel.length}/6</span></div>`
   +(bud?`<div class="b2pw"><div class="b2bt"><span>⚡ Orçamento de poder</span><b class="${over?"bad":""}">${t} / ${lim}</b></div><div class="b2bar"><i class="${over?"bad":""}" style="width:${Math.min(100,t/Math.max(1,lim)*100)}%"></i></div><div class="b2bt"><small>Restam ${Math.max(0,lim-t)} ponto${Math.max(0,lim-t)==1?"":"s"}</small><small>Custo = rank da carta</small></div><div class="b2lg">${R.map((r,i)=>`<span><i style="background:${r[1]}"></i>${r[0]} ${i+1}</span>`).join("")}</div></div>`:`<div class="b2fr">Modo livre · sem limite de poder</div>`)
   +`<div class="b2sl">Seu time</div><div class="b2st">${Array.from({length:6},(_,k)=>{const x=deck[sel[k]];return x?`<div class="b2s" data-b2x="${k}" ${rk(x)} aria-label="Tirar ${x.c.n}">${cardHtml(x)}<em class="b2k">⚡${cost(x)}</em><button data-b2x="${k}" aria-label="Tirar ${x.c.n}">✕</button></div>`:`<div class="b2s em">${k+1}</div>`}).join("")}</div>`
-  +`<div class="b2sl">Suas cartas · toque para escolher</div>`
+  +`<div class="b2sl">Sua coleção · toque para escolher</div>`
   +`<div class="b2m"><div class="b2g">${deck.map((x,i)=>{const on=sel.includes(i),dim=!on&&(sel.length>=6||(bud&&t+cost(x)>lim));return `<div class="b2c${on?" sel":""}${dim?" dim":""}" data-b2i="${i}" ${rk(x)}>${cardHtml(x)}<em class="b2k">⚡${cost(x)}</em>${on?`<i class="b2ck">✓</i>`:""}</div>`}).join("")}</div></div>`
   +`<div class="b2f"><button class="bt gh" data-b2="cancel">Cancelar</button><button class="bt gh" data-b2="clear">Limpar</button><button class="bt cy${ok?"":" off"}" data-b2="ok"${ok?"":" disabled"}>Confirmar</button></div>`;
-  fit()};
+  fit();const sc1=el.querySelector(".b2m");if(sc1)sc1.scrollTop=st0};
  el.onclick=e=>{const c=e.target.closest("[data-b2i]"),x=e.target.closest("[data-b2x]"),a=e.target.closest("[data-b2]");
   if(x){sel.splice(+x.dataset.b2x,1);return paint()}
   if(c){const i=+c.dataset.b2i;if(sel.includes(i)){sel.splice(sel.indexOf(i),1);return paint()}
@@ -4742,7 +4742,7 @@ cb:{n:"Comprar com bônus",v:"h",own:1,f:[["p","ataque da carta (+%)",30],["n","
 bk:{n:"Recuar (vai para a reserva)",v:"h",f:[],ds:e=>`${TG[e.a]} recua para a reserva`,ai:(e,t,u)=>e.a=="e"||e.a=="E"?20:-25,run:(B,u,t)=>{const s=B.p[sdx(B,t)];if(!s||s.r.length>2+(s.rx||0))return;s.f[s.f.indexOf(t)]=null;s.r.push(t);lg(B,`↩ ${t.c.n} recuou`)}}
 };
 // ===== v1.6: MAIS BLOCOS · condições ("só se...") · gatilhos (ativa ou passiva) =====
-const gy=(s,x)=>(s.gy=s.gy||[]).push(x),isBad=b=>b.p<0||["po","bl","st","cu","dz","mk"].includes(b.k),tn=a=>{const t=a.filter(x=>bs(x,"tn")>0);return t.length?t:a};
+const gy=(s,x)=>{if(x&&x.orig)tfRestore(null,x,"");return(s.gy=s.gy||[]).push(x)},isBad=b=>b.p<0||["po","bl","st","cu","dz","mk"].includes(b.k),tn=a=>{const t=a.filter(x=>bs(x,"tn")>0);return t.length?t:a};
 const SB=(k,n0,v,vp)=>({v,vp,run:(B,u,t,e)=>{t.bf.push({k,p:e.p||1,n:e.n||n0})}});
 const BI={at:"⚔",df:"🛡",po:"☠",bl:"🩸",sh:"🔰",rg:"💚",ls:"🧛",rf:"🌵",ev:"💨",cr:"🎯",im:"⭐",st:"💫",cu:"🤐",dz:"✋",tn:"📢",mk:"🎯"};
 const TRG={u:"Ativa (gasta 1 ação)",in:"Ao entrar em campo",mo:"Ao morrer",ti:"No início do turno",te:"No fim do turno",da:"Ao receber dano",at:"Ao atacar",ki:"Ao eliminar uma carta",sk:"Depois de usar habilidade",he:"Ao ser curado",ev:"Ao esquivar de um ataque",ae:"Quando um aliado entra em campo",am:"Quando um aliado morre"};
@@ -4758,7 +4758,7 @@ mx:{n:"Vida máxima ±%",v:"h",f:[["p","±%",25]],ds:e=>`Vida máxima ${e.p>0?"+
 rg:{n:"Regeneração (cura por turno)",...SB("rg",3,"h"),f:[["p","% da vida máx. por turno",10],["n","turnos",3]],ds:e=>`Regenera ${e.p}% da vida máxima por turno, ${e.n||3} turnos, em ${TG[e.a]}`},
 ls:{n:"Roubo de vida",...SB("ls",3,"h"),f:[["p","% do dano causado",50],["n","turnos",3]],ds:e=>`Rouba ${e.p}% do dano causado como vida, ${e.n||3} turnos (${TG[e.a]})`},
 rv:{n:"Reviver aliado caído",v:"h",own:1,f:[["p","vida ao voltar (%)",50]],ds:e=>`Revive um aliado caído com ${e.p}% da vida`,run:(B,u,t,e)=>{const s=cur_(B),x=(s.gy||[]).pop(),i=s.f.indexOf(null);if(!x)return;if(i<0&&s.r.length>2+(s.rx||0))return gy(s,x);x.hp=Math.max(1,Math.round(x.mx*e.p/100));x.bf=[];x.cd=x.cd.map(()=>0);x.chg=(x.ab||[]).map(()=>null);if(i>=0)s.f[i]=x;else s.r.push(x);lg(B,`✨ ${x.c.n} voltou`)}},
-lf:{n:"Ganhar ♥ (vidas)",v:"h",own:1,f:[["v","vidas",1]],ds:e=>`Ganha ${e.v} ♥`,run:(B,u,t,e)=>{const s=cur_(B);s.life=Math.min(5,s.life+e.v);B.ev.push({k:"life",s:B.t,n:s.life})}},
+lf:{n:"Ganhar ♥ (vidas)",v:"h",own:1,f:[["v","vidas",1]],ds:e=>`Ganha ${e.v} ♥`,run:(B,u,t,e)=>{const s=cur_(B);s.life=Math.min(Math.max(s.life,B.o&&B.o.r6?6:(CONFIG.vidas||5)),s.life+e.v);B.ev.push({k:"life",s:B.t,n:s.life})}},
 sp:{n:"Trocar % de vida com o alvo",v:"h",f:[],ds:e=>`Troca a % de vida com ${TG[e.a]}`,run:(B,u,t)=>{if(t==u)return;const a=u.hp/u.mx,b=t.hp/t.mx;u.hp=Math.max(1,Math.round(u.mx*b));t.hp=Math.max(1,Math.round(t.mx*a))}},
 sh:{n:"Escudo (absorve dano)",v:"at",f:[["p","% da vida máx. do alvo",30],["n","turnos",3]],ds:e=>`Escudo de ${e.p}% da vida máxima por ${e.n||3} turnos em ${TG[e.a]}`,run:(B,u,t,e)=>{t.bf.push({k:"sh",p:Math.max(1,Math.round(t.mx*e.p/100)),n:e.n||3})}},
 rf:{n:"Reflexo (espinhos)",...SB("rf",3,"at"),f:[["p","% do dano devolvido",50],["n","turnos",3]],ds:e=>`Devolve ${e.p}% do dano recebido por ${e.n||3} turnos (${TG[e.a]})`},
@@ -4768,7 +4768,7 @@ cr:{n:"Crítico",...SB("cr",2,"at"),f:[["p","% de chance (dano dobrado)",40],["n
 im:{n:"Invulnerável",...SB("im",1,"at"),f:[["n","turnos",1]],ds:e=>`${TG[e.a]} não sofre dano por ${e.n||1} turno(s)`},
 tn:{n:"Provocar (atrai ataques)",...SB("tn",2,"at"),f:[["n","turnos",2]],ds:e=>`Inimigos só atacam ${TG[e.a]} por ${e.n||2} turnos`},
 pu:{n:"Purificar (remove debuffs)",v:"h",f:[],ds:e=>`Remove os debuffs de ${TG[e.a]}`,run:(B,u,t)=>{t.bf=t.bf.filter(b=>!isBad(b))}},
-ca:{n:"Copiar ataque do alvo",v:"at",f:[],ds:e=>`Copia o ataque de ${TG[e.a]}`,run:(B,u,t)=>{u.atk=t.atk}},
+ca:{n:"Copiar ataque do alvo",v:"at",f:[["p","% do ataque copiado (100 = igual)",100]],ds:e=>`Copia o ataque de ${TG[e.a]}${(+e.p||100)!==100?` (${e.p}%)`:""}`,run:(B,u,t,e)=>{u.atk=(+e.p||100)===100?t.atk:Math.max(1,Math.round(t.atk*(+e.p||100)/100))}},
 el:{n:"Mudar elemento",v:"at",f:[["x","elemento","fogo",EL_KEYS.filter(k=>k!=="normal").concat("normal")]],ds:e=>`Muda o elemento de ${TG[e.a]} para ${EL[elKey(e.x)||"normal"]} ${ELN[elKey(e.x)||"normal"]}`,run:(B,u,t,e)=>{t.el=elKey(e.x)||"normal";delete t.el2}},
 bl:{n:"Sangramento (dano por turno)",v:"at",vp:-1,f:[["p","% do dano do usuário por turno",40],["n","turnos",3]],ds:e=>`Sangramento de ${e.p}% do dano por turno, ${e.n||3} turnos, em ${TG[e.a]}`,run:(B,u,t,e)=>{t.bf.push({k:"bl",p:e.p,v:Math.max(1,Math.round(AT(u)*e.p/100)),n:e.n||3})}},
 st:{n:"Atordoar (perde o turno)",...SB("st",1,"at",-1),f:[["n","turnos perdidos",1]],ds:e=>`${TG[e.a]} perde ${e.n||1} turno(s) (atordoada)`},
@@ -4778,7 +4778,7 @@ ci:{n:"Atrasar habilidades (+recarga)",v:"at",vp:-1,f:[["v","turnos a somar",2]]
 di:{n:"Dissipar (remove buffs)",v:"at",vp:-1,f:[],ds:e=>`Remove os buffs de ${TG[e.a]}`,run:(B,u,t)=>{t.bf=t.bf.filter(isBad)}},
 ac:{n:"Ganhar ação extra",v:"h",own:1,f:[["v","ações",1]],ds:e=>`Ganha ${e.v} ação(ões) extra(s)`,run:(B,u,t,e)=>{B.ac+=e.v}},
 pl:{n:"Convocar da reserva (grátis)",v:"h",own:1,f:[["v","cartas",1]],ds:e=>`Põe ${e.v} carta(s) da reserva em campo sem gastar ação`,run:(B,u,t,e)=>{const s=cur_(B);for(let k=0;k<e.v;k++){const i=s.f.indexOf(null);if(i<0||!s.r.length)break;const x=s.r.shift();s.f[i]=x;lg(B,`${s.n} colocou ${x.c.n} em campo`);trg(B,x,B.t,"in");trgTeam(B,B.t,"ae",x)}}},
-rd:{n:"Devolver ao baralho",v:"d",f:[],ds:e=>`${TG[e.a]} volta ao fim do baralho`,run:(B,u,t)=>{const s=B.p[sdx(B,t)];if(!s)return;s.f[s.f.indexOf(t)]=null;s.dk.push(t)}},
+rd:{n:"Devolver ao baralho",v:"d",f:[],ds:e=>`${TG[e.a]} volta ao fim do baralho`,run:(B,u,t)=>{const s=B.p[sdx(B,t)];if(!s)return;if(t.orig)tfRestore(B,t,"");s.f[s.f.indexOf(t)]=null;s.dk.push(t)}},
 dc:{n:"Inimigo descarta da reserva",v:"d",own:1,f:[["v","cartas",1]],ds:e=>`O inimigo descarta ${e.v} carta(s) da reserva`,run:(B,u,t,e)=>{const s=foe_(B);for(let k=0;k<e.v&&s.r.length;k++)gy(s,s.r.splice(Math.random()*s.r.length|0,1)[0])}},
 mm:{n:"Queimar baralho inimigo",v:"d",own:1,f:[["v","cartas",2]],ds:e=>`O inimigo perde ${e.v} carta(s) do topo do baralho`,run:(B,u,t,e)=>{foe_(B).dk.splice(0,e.v)}}
 });
@@ -4794,8 +4794,47 @@ Object.assign(FX,{
  steal:{n:"Roubar bônus do alvo",v:"at",defaultTarget:"e",f:[["n","Quantidade de bônus",1]],ds:e=>`Rouba até ${e.n||1} bônus de ${TG[e.a]}`,run:(B,u,t,e)=>{let k=0;u.bf=u.bf||[];t.bf=(t.bf||[]).filter(b=>{if(!isBad(b)&&k<Math.max(1,+e.n||1)){u.bf.push({...b});k++;return false}return true})}},
  transfer:{n:"Transferir debuff para alvo",v:"at",defaultTarget:"a",f:[["n","Quantidade de debuffs",1]],ds:e=>`Transfere até ${e.n||1} efeitos negativos para ${TG[e.a]}`,run:(B,u,t,e)=>{let k=0;t.bf=t.bf||[];u.bf=(u.bf||[]).filter(b=>{if(isBad(b)&&k<Math.max(1,+e.n||1)){t.bf.push({...b});k++;return false}return true})}}
 });
-const FXG=[["⚔ Dano",["d","dp","dv","dh","mh","ex","lx"]],["💚 Vida",["h","hv","mx","rg","ls","rv","lf","sp"]],["🧬 Elementos",["el","elself","elcopy","elswap","eladd","elclear","eltarget"]],["🔼 Buff e proteção",["at","df","sh","rf","mk","ev","cr","im","tn","pu","ca","dispel","steal","transfer"]],["🔽 Debuff e controle",["po","bl","st","cu","dz","ci","di"]],["⏱ Recarga e ações",["cd","ac"]],["🃏 Cartas",["dr","bu","cy","cb","vx","bk","pl","rd","dc","mm"]]];
-const runEf=(B,u,ef,i,g,skill=null)=>{const attacker=elSkillEls(skill,u),blocks=Array.isArray(ef)?ef:[];for(const e of blocks){if(!e||typeof e!=="object")continue;const X=FX[e.t];if(!X||typeof X.run!=="function"){console.warn("Bloco de habilidade desconhecido",skill&&skill.n,e&&e.t);continue}try{for(const f of X.f||[]){const key=f[0];if(e[key]===undefined||e[key]===null||e[key]==="")e[key]=f[2];else if(Array.isArray(f[3])&&!f[3].includes(e[key]))e[key]=f[2];else if(!f[3]&&typeof f[2]==="number"&&!Number.isFinite(+e[key]))e[key]=f[2]}if(!X.own&&(!e.a||!Object.prototype.hasOwnProperty.call(TG,e.a)))e.a=X.defaultTarget||(["d","dp","dh","dv","mh","ex","po","bl","st","cu","dz","di","sp","ca"].includes(e.t)?"e":"s");const chance=e.ch==null?100:Math.max(0,Math.min(100,+e.ch||0));if(chance<100&&Math.random()*100>=chance)continue;let ts=X.own?[u]:tgt(B,u,e.a,g||{});if(!Array.isArray(ts))ts=[];const ev={k:"ef",a:u.id,s:B.t,ty:X.v||e.t,p:X.vp||e.p,ts:[],r:u.c.r,el:attacker[0]||"normal",el2:attacker[1]||"",n:skill&&skill.n||""};for(const t of ts){if(!t||!(X.own||t.hp>0))continue;let condT=t;if(e.co==="el"&&X.own){const foe= B.p.length>2?null:foe_(B),E=B.p.length>2?en_(B):(foe&&foe.f?foe.f.filter(Boolean):[]);condT=(g&&g.e&&g.e.hp>0?g.e:E[0])||t}const cond=e.co?CO[e.co]&&CO[e.co][1]:null;if(e.co&&typeof cond!=="function"){console.warn("Condição de habilidade desconhecida",skill&&skill.n,e.co);continue}if(cond&&!cond(B,u,condT,e.cv??50,{atacante:attacker}))continue;const rEl=elCalc(attacker,elEls(t)),hitCtx={atacante:attacker,elemento:rEl.elemento,habilidade:skill&&skill.n||""};if(e.t==="d"||e.t==="mh")Object.assign(hitCtx,{multiplicador:rEl.multiplicador,estado:rEl.estado});X.run(B,u,t,e,i,hitCtx);ev.ts.push(t.id)}if(ev.ts.length)B.ev.push(ev)}catch(err){console.warn("Habilidade/bloco ignorado",skill&&skill.n,e&&e.t,err);lg(B,`⚠ ${skill&&skill.n||"Habilidade"}: efeito ${e.t||"inválido"} ignorado`)}}};
+
+// ===== v4.2: TRANSFORMAR E COPIAR · a carta vira (ou imita) a carta do alvo =====
+// Só quem usa a habilidade muda; o alvo nunca é alterado. A forma original fica guardada em u.orig e volta quando:
+// a carta cai ou é descartada (gy), é devolvida ao baralho (rd), o bloco "Reverter forma" roda ou acaba a duração (u.tft, contada no início do turno do dono).
+const TFT=["e","w","x","r","a","q","m"],cpClone=x=>JSON.parse(JSON.stringify(x)),
+tfBase=t=>({mx:Math.max(1,t.mx-(t.syh||0)),atk:Math.max(1,t.atk-(t.sya||0))}),
+tfStrip=u=>{u.atk=Math.max(1,u.atk-(u.sya||0));u.mx=Math.max(1,u.mx-(u.syh||0));u.sya=0;u.syh=0;if(u.hp>0)u.hp=Math.max(1,Math.min(u.hp,u.mx))},
+tfKeep=u=>{if(!u.orig)u.orig={c:u.c,ab:u.ab,ps:u.ps,cd:u.cd.slice(),chg:(u.chg||[]).slice(),el:u.el,el2:u.el2,mx:u.mx,atk:u.atk}},
+tfRestore=(B,u,why)=>{const o=u&&u.orig;if(!o)return;const alive=u.hp>0,r=u.mx>0?u.hp/u.mx:1;tfStrip(u);
+ u.c=o.c;u.ab=o.ab;u.ps=o.ps;u.cd=o.cd;u.chg=o.chg;
+ if(o.el===undefined)delete u.el;else u.el=o.el;
+ if(o.el2===undefined)delete u.el2;else u.el2=o.el2;
+ u.mx=o.mx;u.atk=o.atk;if(alive)u.hp=Math.max(1,Math.min(u.mx,Math.round(u.mx*r)));
+ delete u.orig;delete u.tft;
+ if(B&&why)lg(B,`🔁 ${u.c.n} voltou à forma original (${why})`)},
+tfForm=(u,t,f)=>{tfStrip(u);tfKeep(u);const b=tfBase(t),ee=elEls(t);
+ u.c=t.c;u.ab=cpClone(t.ab||[]);u.ps=cpClone(t.ps||[]);u.cd=u.ab.map(()=>0);u.chg=u.ab.map(()=>null);
+ u.el=ee[0];if(ee[1])u.el2=ee[1];else delete u.el2;
+ u.mx=Math.max(1,Math.round(b.mx*f));u.atk=Math.max(1,Math.round(b.atk*f))},
+tfDo=(B,u,t,e,mode)=>{if(!t||t===u||!t.c||!(t.hp>0)||!(u.hp>0))return;
+ const from=u.c.n,r=u.hp/u.mx,f=(mode==="tfd"?100:Math.max(1,+e.p||100))/100;
+ tfForm(u,t,f);
+ if(mode==="tfa"){u.hp=Math.max(1,Math.min(u.mx,Math.round(t.hp*f)));u.bf=cpClone(t.bf||[]);u.cd=u.ab.map((_,k)=>(t.cd&&t.cd[k])||0);u.chg=u.ab.map((_,k)=>t.chg&&t.chg[k]?{...t.chg[k]}:null)}
+ else if(mode==="tfn"){u.hp=u.mx;u.bf=[]}
+ else{u.hp=Math.max(1,Math.min(u.mx,Math.round(u.mx*r)));if(mode==="tfd"){const d=Math.max(1,Math.min(100,+e.p||30)),n=Math.max(1,+e.n||2);u.bf.push({k:"at",p:-d,n},{k:"df",p:-d,n})}}
+ u.tft=mode==="tfd"?0:Math.max(0,Math.round(+e.n||0));
+ lg(B,`🪞 ${from} virou ${u.c.n}`)},
+tfAi=(e,t,u)=>{if(t===u)return -60;const f=(+e.p||100)/100,mine=u.mx+AT(u)*3,his=(t.mx+AT(t)*3)*f;return Math.max(-30,Math.min(90,(his-mine)/Math.max(1,mine)*100))},
+tfDur=e=>+e.n>0?`; volta ao normal após ${Math.round(e.n)} turno(s)`:"";
+Object.assign(FX,{
+ tf:{n:"Transformar na carta do alvo",v:"at",defaultTarget:"e",tgs:TFT,f:[["p","% de Vida e Dano da cópia (100 = idêntica)",100],["n","turnos (0 = até a carta cair)",0]],ds:e=>`Transforma-se na carta de ${TG[e.a]}: habilidades, elemento, Vida máx. e Dano a ${e.p}%; mantém a % de vida atual${tfDur(e)}`,ai:tfAi,run:(B,u,t,e)=>tfDo(B,u,t,e,"tf")},
+ tfn:{n:"Transformar em carta nova",v:"at",defaultTarget:"e",tgs:TFT,f:[["p","% de Vida e Dano da cópia (100 = idêntica)",100],["n","turnos (0 = até a carta cair)",0]],ds:e=>`Transforma-se em uma cópia nova de ${TG[e.a]} (${e.p}%): vida cheia, sem buffs nem debuffs${tfDur(e)}`,ai:(e,t,u)=>tfAi(e,t,u)+8,run:(B,u,t,e)=>tfDo(B,u,t,e,"tfn")},
+ tfa:{n:"Transformar no estado atual",v:"at",defaultTarget:"e",tgs:TFT,f:[["p","% de Vida e Dano da cópia (100 = idêntica)",100],["n","turnos (0 = até a carta cair)",0]],ds:e=>`Transforma-se em ${TG[e.a]} do jeito que está agora (${e.p}%): vida atual, buffs, debuffs e recargas${tfDur(e)}`,ai:tfAi,run:(B,u,t,e)=>tfDo(B,u,t,e,"tfa")},
+ tfd:{n:"Transformar com debuff",v:"at",defaultTarget:"e",tgs:TFT,f:[["p","% de enfraquecimento (Ataque e Defesa)",30],["n","turnos do enfraquecimento",2]],ds:e=>`Transforma-se na carta de ${TG[e.a]}, mas nasce com Ataque e Defesa −${e.p}% por ${e.n||2} turno(s)`,ai:(e,t,u)=>tfAi({p:100},t,u)-(+e.p||30)*.3,run:(B,u,t,e)=>tfDo(B,u,t,e,"tfd")},
+ cpv:{n:"Copiar a vida do alvo",v:"h",defaultTarget:"e",tgs:TFT,f:[["p","% da vida do alvo copiada (100 = igual)",100]],ds:e=>`Copia a Vida máxima e a vida atual de ${TG[e.a]} (${e.p}%); mantém as próprias habilidades`,ai:(e,t,u)=>t===u?-60:Math.max(-30,Math.min(80,((t.hp*(+e.p||100)/100)-u.hp)/Math.max(1,u.mx)*100)),run:(B,u,t,e)=>{if(!t||t===u||!(t.hp>0)||!(u.hp>0))return;tfStrip(u);const f=Math.max(1,+e.p||100)/100,b=tfBase(t);u.mx=Math.max(1,Math.round(b.mx*f));u.hp=Math.max(1,Math.min(u.mx,Math.round(t.hp*f)));lg(B,`🧬 ${u.c.n} copiou a vida de ${t.c.n}: ${u.hp}/${u.mx}`)}},
+ cph:{n:"Copiar habilidades do alvo",v:"at",defaultTarget:"e",tgs:TFT,f:[["n","turnos (0 = até a carta cair)",0]],ds:e=>`Troca as próprias habilidades pelas de ${TG[e.a]} (sem recarga); Vida, Dano e visual continuam${tfDur(e)}`,run:(B,u,t,e)=>{if(!t||t===u||!(t.hp>0)||!(u.hp>0))return;tfStrip(u);tfKeep(u);u.ab=cpClone(t.ab||[]);u.ps=cpClone(t.ps||[]);u.cd=u.ab.map(()=>0);u.chg=u.ab.map(()=>null);u.tft=Math.max(0,Math.round(+e.n||0));lg(B,`📜 ${u.c.n} copiou as habilidades de ${t.c.n}`)}},
+ cpb:{n:"Copiar buffs do alvo",v:"at",defaultTarget:"e",tgs:TFT,f:[],ds:e=>`Copia os buffs de ${TG[e.a]} para si (o alvo continua com eles)`,run:(B,u,t)=>{if(!t||t===u)return;u.bf=u.bf||[];(t.bf||[]).filter(b=>!isBad(b)).forEach(b=>u.bf.push({...b}));lg(B,`✨ ${u.c.n} copiou os buffs de ${t.c.n}`)}},
+ rt:{n:"Reverter à forma original",v:"h",own:1,f:[],ds:e=>"Volta à carta original (desfaz transformações e cópias de habilidades)",run:(B,u)=>{if(u.orig)tfRestore(B,u,"reverteu")}}
+});
+const FXG=[["⚔ Dano",["d","dp","dv","dh","mh","ex","lx"]],["💚 Vida",["h","hv","mx","rg","ls","rv","lf","sp"]],["🧬 Elementos",["el","elself","elcopy","elswap","eladd","elclear","eltarget"]],["🔼 Buff e proteção",["at","df","sh","rf","mk","ev","cr","im","tn","pu","ca","dispel","steal","transfer"]],["🔽 Debuff e controle",["po","bl","st","cu","dz","ci","di"]],["⏱ Recarga e ações",["cd","ac"]],["🃏 Cartas",["dr","bu","cy","cb","vx","bk","pl","rd","dc","mm"]],["🪞 Transformar e copiar",["tf","tfn","tfa","tfd","cpv","cph","cpb","ca","rt"]]];
+const runEf=(B,u,ef,i,g,skill=null)=>{const attacker=elSkillEls(skill,u),blocks=Array.isArray(ef)?ef:[];for(const e of blocks){if(!e||typeof e!=="object")continue;const X=FX[e.t];if(!X||typeof X.run!=="function"){console.warn("Bloco de habilidade desconhecido",skill&&skill.n,e&&e.t);continue}try{for(const f of X.f||[]){const key=f[0];if(e[key]===undefined||e[key]===null||e[key]==="")e[key]=f[2];else if(Array.isArray(f[3])&&!f[3].includes(e[key]))e[key]=f[2];else if(!f[3]&&typeof f[2]==="number"&&!Number.isFinite(+e[key]))e[key]=f[2]}if(!X.own&&(!e.a||!Object.prototype.hasOwnProperty.call(TG,e.a)))e.a=X.defaultTarget||(["d","dp","dh","dv","mh","ex","po","bl","st","cu","dz","di","sp","ca"].includes(e.t)?"e":"s");if(X.tgs&&!X.tgs.includes(e.a))e.a=X.defaultTarget||"e";const chance=e.ch==null?100:Math.max(0,Math.min(100,+e.ch||0));if(chance<100&&Math.random()*100>=chance)continue;let ts=X.own?[u]:tgt(B,u,e.a,g||{});if(!Array.isArray(ts))ts=[];const ev={k:"ef",a:u.id,s:B.t,ty:X.v||e.t,p:X.vp||e.p,ts:[],r:u.c.r,el:attacker[0]||"normal",el2:attacker[1]||"",n:skill&&skill.n||""};for(const t of ts){if(!t||!(X.own||t.hp>0))continue;let condT=t;if(e.co==="el"&&X.own){const foe= B.p.length>2?null:foe_(B),E=B.p.length>2?en_(B):(foe&&foe.f?foe.f.filter(Boolean):[]);condT=(g&&g.e&&g.e.hp>0?g.e:E[0])||t}const cond=e.co?CO[e.co]&&CO[e.co][1]:null;if(e.co&&typeof cond!=="function"){console.warn("Condição de habilidade desconhecida",skill&&skill.n,e.co);continue}if(cond&&!cond(B,u,condT,e.cv??50,{atacante:attacker}))continue;const rEl=elCalc(attacker,elEls(t)),hitCtx={atacante:attacker,elemento:rEl.elemento,habilidade:skill&&skill.n||""};if(e.t==="d"||e.t==="mh")Object.assign(hitCtx,{multiplicador:rEl.multiplicador,estado:rEl.estado});X.run(B,u,t,e,i,hitCtx);ev.ts.push(t.id)}if(ev.ts.length)B.ev.push(ev)}catch(err){console.warn("Habilidade/bloco ignorado",skill&&skill.n,e&&e.t,err);lg(B,`⚠ ${skill&&skill.n||"Habilidade"}: efeito ${e.t||"inválido"} ignorado`)}}};
 const trg=(B,u,si,k)=>{if(window.LV&&window.LV.mods&&window.LV.mods.noSkills)return;if(!u.ps||(B.dp||0)>=5)return;const L=u.ps.filter(p=>p.tr==k);if(!L.length)return;B.dp=(B.dp||0)+1;const t0=B.t;B.t=si;try{L.forEach(p=>{lg(B,`✦ ${u.c.n}: ${p.n}`);runEf(B,u,p.ef,-1,{},p)})}finally{B.t=t0;B.dp--}};
 const trgTeam=(B,si,k,skip)=>{const team=B.tm[si];B.p.forEach((s,j)=>{if(j!==si&&B.tm[j]!==team)return;s.f.forEach(x=>{if(x&&x!==skip&&x.hp>0)trg(B,x,j,k)})})};
 const dsc=sp=>(sp.tr&&sp.tr!="u"?TRG[sp.tr]+": ":"")+sp.ef.map(e=>(FX[e.t]?FX[e.t].ds(e):"?")+(e.co&&CO[e.co]?` · se ${CO[e.co][0].replace("X",e.cv||50)}`:"")+(e.ch&&e.ch<100?` (${e.ch}% de chance)`:"")).join(". ")+(sp.tr&&sp.tr!="u"?".":`. Recarga: ${sp.rc||3} turnos.`)+(sp.el&&sp.el!=="carta"?` Elemento próprio: ${EL[elKey(sp.el)]||"⚪"} ${ELN[elKey(sp.el)]||"Normal"}${sp.el2?` + ${EL[elKey(sp.el2)]} ${ELN[elKey(sp.el2)]}`:""}.`:` Usa o elemento da carta.`)+(sp.chargeMode==="same"?` Precisa carregar e depois usar no mesmo turno, gastando 2 ações.`:sp.chargeMode==="turns"?` Precisa carregar e aguardar ${Math.max(1,+sp.chargeTurns||1)} turno(s) antes de usar.`:``);
@@ -4868,9 +4907,10 @@ const ens_=(B,i=B.t)=>B.p.filter((s,j)=>B.tm[j]!=B.tm[i]&&s.life>0),en_=(B,i=B.t
 function finG(B,why){const sc=t=>{const L=B.p.filter((s,j)=>B.tm[j]==t);return[L.reduce((x,s)=>x+Math.max(0,s.life),0),L.reduce((x,s)=>x+(s.life>0?[...s.f,...s.r].filter(Boolean).reduce((y,u)=>y+u.hp,0):0),0)]};let w=-1,b=null,tie=0;[...new Set(B.tm)].forEach(t=>{const c=sc(t);if(!b||c[0]>b[0]||c[0]==b[0]&&c[1]>b[1]){w=t;b=c;tie=0}else if(c[0]==b[0]&&c[1]==b[1])tie=1});B.over=1;B.w=tie?-1:w;B.why=why;return 1}
 function qtS(B,s){const x=B.p[s];if(!x||x.life<1)return;x.life=0;lg(B,`🚪 ${x.n} saiu da mesa`);B.ev.push({k:"life",s,n:0});chk(B);if(!B.over&&B.t==s)endT(B)}
 function qtL(B,s){const L=window.LV;L&&(L.rm=1);try{qtS(B,s)}finally{L&&(L.rm=0)}}
-function nb(a,b,o){const sd=x=>({n:x.n+(typeof relIcons=="function"?relIcons(x.rel,o):""),life:o&&o.r6?6:CONFIG.vidas||5,dk:shf(x.u).map(y=>typeof relUnit=="function"?relUnit(mk(y.c,y.lv,y.s||1),x.rel,o):mk(y.c,y.lv,y.s||1)),f:[null,null,null],r:[],drew:0}),LS=Array.isArray(a)?a:[a,b],B={p:LS.map(sd),t:Math.random()*LS.length|0,n:1,ac:1,log:[],over:0,o,kl:LS.map(()=>0),hit:[],ev:[],tm:o&&o.tm||LS.map((_,i)=>i)};B.st=B.t;B.p.forEach(s=>{if(o&&o.r6){for(let k=0;k<3;k++){const u=s.dk.shift();if(u)s.f[k]=u}while(s.dk.length)s.r.push(s.dk.shift());return}const u=s.dk.shift();if(u)s.f[0]=u});applyTribeSynergy(B);stT(B,1);for(let i=0;i<B.p.length&&!B.over;i++)for(const u of(o&&o.r6?B.p[i].f.slice():[B.p[i].f[0]])){if(u&&!B.over){trg(B,u,i,"in");trgTeam(B,i,"ae",u);chk(B)}}return B}
-function stT(B,first){const s=cur_(B);B.ac=first?(CONFIG.acaoIni||1):(CONFIG.acoes||2);s.drew=0;B.hit=[];s.f.forEach(u=>{if(!u)return;const p=bs(u,"po"),b=u.bf.filter(x=>x.k=="bl").reduce((a,x)=>a+x.v,0),r=bs(u,"rg");if(p>0)hurt(B,u,Math.max(1,Math.round(u.mx*p/100)),null);if(b>0)hurt(B,u,b,null);if(r>0&&u.hp>0){const h=Math.min(u.mx-u.hp,Math.round(u.mx*r/100));u.hp+=h;if(h>0)trg(B,u,B.t,"he")}if(u.hp>0)trg(B,u,B.t,"ti")});chk(B);[...s.f,...s.r].forEach(u=>{if(!u)return;const z=bs(u,"st")>0,m=z||bs(u,"cu")>0;u.u=z||bs(u,"dz")>0?1:0;u.cd=u.cd.map(x=>Math.max(m?1:0,x-(z?0:1)));u.bf=u.bf.map(b=>({...b,n:b.n-1})).filter(b=>b.n>0)})}
-function fin(B,why){B.over=1;if(B.p.length>2)return finG(B,why);const[a,b]=B.p;let w=a.life>b.life?0:a.life<b.life?1:-1;if(w<0){const h=s=>[...s.f,...s.r].filter(Boolean).reduce((x,u)=>x+u.hp,0);w=h(a)>h(b)?0:h(a)<h(b)?1:-1}B.w=w;B.why=why;return 1}
+function nb(a,b,o){const sd=x=>({n:x.n+(typeof relIcons=="function"?relIcons(x.rel,o):""),life:o&&o.r6?6:CONFIG.vidas||5,dk:shf(x.u).map(y=>typeof relUnit=="function"?relUnit(mk(y.c,y.lv,y.s||1),x.rel,o):mk(y.c,y.lv,y.s||1)),f:[null,null,null],r:[],drew:0}),LS=Array.isArray(a)?a:[a,b],B={p:LS.map(sd),t:Math.random()*LS.length|0,n:1,ac:1,log:[],over:0,o,kl:LS.map(()=>0),hit:[],ev:[],tm:o&&o.tm||LS.map((_,i)=>i)};B.st=B.t;if(o&&o.m==="g"&&B.p.length>2)B.shl=B.p.length; /* v2.1: ESCUDO DE ABERTURA · todos imunes a dano até cada jogador jogar 1 vez (1ª rodada) */
+ B.p.forEach(s=>{if(o&&o.r6){for(let k=0;k<3;k++){const u=s.dk.shift();if(u)s.f[k]=u}while(s.dk.length)s.r.push(s.dk.shift());return}const u=s.dk.shift();if(u)s.f[0]=u});applyTribeSynergy(B);stT(B,1);for(let i=0;i<B.p.length&&!B.over;i++)for(const u of(o&&o.r6?B.p[i].f.slice():[B.p[i].f[0]])){if(u&&!B.over){trg(B,u,i,"in");trgTeam(B,i,"ae",u);chk(B)}}return B}
+function stT(B,first){const s=cur_(B);B.ac=first?(CONFIG.acaoIni||1):(CONFIG.acoes||2);s.drew=0;B.hit=[];s.f.forEach(u=>{if(!u)return;const p=bs(u,"po"),b=u.bf.filter(x=>x.k=="bl").reduce((a,x)=>a+x.v,0),r=bs(u,"rg");if(p>0)hurt(B,u,Math.max(1,Math.round(u.mx*p/100)),null);if(b>0)hurt(B,u,b,null);if(r>0&&u.hp>0){const h=Math.min(u.mx-u.hp,Math.round(u.mx*r/100));u.hp+=h;if(h>0)trg(B,u,B.t,"he")}if(u.hp>0)trg(B,u,B.t,"ti")});chk(B);[...s.f,...s.r].forEach(u=>{if(!u)return;const z=bs(u,"st")>0,m=z||bs(u,"cu")>0;u.u=z||bs(u,"dz")>0?1:0;u.cd=u.cd.map(x=>Math.max(m?1:0,x-(z?0:1)));u.bf=u.bf.map(b=>({...b,n:b.n-1})).filter(b=>b.n>0);if(u.tft>0&&--u.tft<=0)tfRestore(B,u,"fim da duração")})}
+function fin(B,why){B.over=1;if(why==="tempo"){try{lg(B,`⏳ Limite de ${MAXT} turnos: vence quem tem mais vidas (empate: mais vida total nas cartas)`);if(!(window.LV&&(window.LV.rebuilding||window.LV.repairing)))toast(`⏳ Limite de ${MAXT} turnos · vence quem tem mais vidas`)}catch(_){}}if(B.p.length>2)return finG(B,why);const[a,b]=B.p;let w=a.life>b.life?0:a.life<b.life?1:-1;if(w<0){const h=s=>[...s.f,...s.r].filter(Boolean).reduce((x,u)=>x+u.hp,0);w=h(a)>h(b)?0:h(a)<h(b)?1:-1}B.w=w;B.why=why;return 1}
 const chk=B=>{const r=chk_(B);try{b2Ult(B)}catch(_){}try{applyTribeSynergy(B)}catch(_){}return r},chk_=B=>{if(!B||B.over)return B&&B.over?1:0;if(B.p.length>2){const vivos=B.p.map((s,i)=>({s,i})).filter(x=>x.s&&x.s.life>0),times=new Set(vivos.map(x=>B.tm&&B.tm[x.i]!=null?B.tm[x.i]:x.i));return vivos.length<2||times.size<2?fin(B,"vidas"):0}return B.p[0].life<1||B.p[1].life<1?fin(B,"vidas"):0};
 function hurt(B,t,d,src,elementCtx=null){
  const duelState=window.LV;
@@ -4878,6 +4918,7 @@ function hurt(B,t,d,src,elementCtx=null){
  if(d>0){SND.hit();if(elementCtx&&(elementCtx.estado==="super"||elementCtx.estado==="super_duplo"))try{cpxShake(d,t)}catch(e){}}
  const i=B.p.findIndex(x=>x.f.includes(t));if(i<0||t.hp<1)return;
  if(bs(t,"im")>0)d=0;
+ if(B.shl>0&&d>0){d=0;if(!B.shlLg||B.shlLg!==B.t+"."+B.n){B.shlLg=B.t+"."+B.n;lg(B,"🛡 Escudo de abertura bloqueou o dano")}}
  if(src&&d>0){if(bs(t,"ev")>0&&Math.random()*100<bs(t,"ev")){d=0;trg(B,t,i,"ev")}else if(bs(src,"cr")>0&&Math.random()*100<bs(src,"cr"))d*=2}
  const sh=t.bf.find(b=>b.k==="sh"&&b.p>0);if(sh&&d>0){const a=Math.min(sh.p,d);sh.p-=a;d-=a}
  d=Math.min(d,t.hp);t.hp-=d;
@@ -4912,7 +4953,7 @@ const tgt=(B,u,a,g)=>{const E=B.p.length>2?en_(B):foe_(B).f.filter(Boolean),A=cu
 function aSk(B,u,i,g={}){const s=cur_(B),ab=u&&u.ab&&u.ab[i];if(!B||B.ac<1||!ab||u.cd[i]>0||!s.f.includes(u))return 0;u.chg=u.chg||u.ab.map(()=>null);const mode=ab.chargeMode||"",charge=u.chg[i],ready=!!(charge&&B.n>=charge.readyAt);if(mode==="same"&&!charge&&B.ac<2)return 0;if(mode&&!ready){if(charge)return 0;const turns=mode==="same"?0:Math.max(1,Math.min(6,Math.floor(+ab.chargeTurns||1)));B.ac--;u.chg[i]={readyAt:B.n+turns,mode,startedAt:B.n};B.hit=[];lg(B,`⏳ ${u.c.n} começou a carregar ${ab.n}${turns?` · pronta em ${turns} turno(s)`:" · pode usar ainda neste turno"}`);B.ev.push({k:"charge",id:u.id,s:B.t,i,n:"Carregando · "+ab.n,turns,el:elSkillEls(ab,u)[0]||"normal",r:u.c.r});chk(B);return 1}const used=elSkillEls(ab,u);B.ac--;u.cd[i]=ab.rc;u.chg[i]=null;B.hit=[];lg(B,`✦ ${u.c.n} usou ${ab.n}${mode?" · carga liberada":""}`);B.ev.push({k:"sk",id:u.id,s:B.t,r:u.c.r,el:used[0]||"normal",el2:used[1]||"",n:ab.n});try{cpxSkill(u.c,ab,u)}catch(e){}
  runEf(B,u,ab.ef,i,g,ab);
  if(u.hp>0)trg(B,u,B.t,"sk");chk(B);return 1}
-function endT(B){if(!B||B.over)return;const atual=cur_(B);if(atual&&atual.rxt>0&&--atual.rxt<=0){atual.rx=0;atual.rxt=0;lg(B,"🎒 O banco voltou a 3 vagas")}if(atual)atual.f.forEach(u=>u&&u.hp>0&&trg(B,u,B.t,"te"));chk(B);if(B.over)return;if(atual){const seen=new Set([...atual.dk,...atual.f,...atual.r].filter(Boolean));seen.forEach(u=>(u.chg||[]).forEach((ch,i)=>{if(ch&&ch.mode==="same"&&B.n>=ch.readyAt){u.chg[i]=null;lg(B,`⌛ A carga de ${u.c.n} expirou no fim do turno.`)}}))}const G=B.p.length>2,o0=B.t;if(G){let prox=-1;for(let passo=1;passo<=B.p.length;passo++){const j=(o0+passo)%B.p.length;if(B.p[j]&&B.p[j].life>0){prox=j;break}}if(prox<0)return fin(B,"vidas");B.t=prox}else B.t=1-B.t;if((G?B.t<=o0:B.t==B.st)&&++B.n>MAXT){B.n=MAXT;return fin(B,"tempo")}B.ev.push({k:"turn",s:B.t});stT(B,0);if(G&&!B.over&&(!cur_(B)||cur_(B).life<1))endT(B)}
+function endT(B){if(!B||B.over)return;const atual=cur_(B);if(B.shl>0){B.shl--;if(B.shl<1){B.shl=0;lg(B,"🛡 O escudo de abertura acabou · agora vale o dano!")}}if(atual&&atual.rxt>0&&--atual.rxt<=0){atual.rx=0;atual.rxt=0;lg(B,"🎒 O banco voltou a 3 vagas")}if(atual)atual.f.forEach(u=>u&&u.hp>0&&trg(B,u,B.t,"te"));chk(B);if(B.over)return;if(atual){const seen=new Set([...atual.dk,...atual.f,...atual.r].filter(Boolean));seen.forEach(u=>(u.chg||[]).forEach((ch,i)=>{if(ch&&ch.mode==="same"&&B.n>=ch.readyAt){u.chg[i]=null;lg(B,`⌛ A carga de ${u.c.n} expirou no fim do turno.`)}}))}const G=B.p.length>2,o0=B.t;if(G){let prox=-1;for(let passo=1;passo<=B.p.length;passo++){const j=(o0+passo)%B.p.length;if(B.p[j]&&B.p[j].life>0){prox=j;break}}if(prox<0)return fin(B,"vidas");B.t=prox}else B.t=1-B.t;if((G?B.t<=o0:B.t==B.st)&&++B.n>MAXT){B.n=MAXT;return fin(B,"tempo")}B.ev.push({k:"turn",s:B.t});stT(B,0);if(G&&!B.over&&(!cur_(B)||cur_(B).life<1))endT(B)}
 // ----- IA: fácil (quase aleatória), normal e difícil (escolhe o melhor lance) -----
 const lo=a=>a.reduce((m,x)=>!m||x.hp<m.hp?x:m,null),hi=a=>a.reduce((m,x)=>!m||AT(x)>AT(m)?x:m,null),lp=a=>a.reduce((m,x)=>!m||x.hp/x.mx<m.hp/m.mx?x:m,null);
 function aiActs(B){const s=cur_(B),E=tn(foe_(B).f.filter(Boolean)),A=s.f.filter(Boolean),L=[],ev=(t,d)=>d/t.hp*100+(d>=t.hp?70:0);if(B.ac<1)return L;
@@ -5151,6 +5192,17 @@ FXH.ef=function(e,st,P){ef2.call(this,e,st,P);if(e.ty!=="d")return;const k=elKey
   else if(BKD[k]){frg(x,y,c,r.w*2,420,0,4);frg(x,y,"#fff",r.w,300,60,2);fsp(x,y,8,e.r,e.el,r.w*1.2,500,6,c)}
   else{frg(x,y,c,r.w*1.5,480,0,5);frg(x,y,c,r.w*2.2,600,110,2);fsp(x,y,6,e.r,e.el,r.w,600,6,c)}
   shk(3+e.r*.5)}))};}
+function fxPunch(e,P,delay){ // v2.1: SOCO leve · a carta atacante vai até o alvo, bate e volta (roda no modo leve e nas batalhas online)
+ fat(delay,()=>{const a=zel(e.a),ra=zrc(e.a),rt=zrc(e.t,P);if(!a||!ra||!rt)return;
+  const dx=(rt.x+rt.w/2-ra.x-ra.w/2)*.82,dy=(rt.y+rt.h/2-ra.y-ra.h/2)*.82,tl=dx>=0?7:-7,q=e.r||0;
+  a.style.zIndex=30;setTimeout(()=>{a.style.zIndex=""},620);
+  a.animate([{transform:"none"},{transform:`translate(${-dx*.16}px,${-dy*.16}px) scale(.94) rotate(${-tl*.6}deg)`,offset:.22},{transform:`translate(${dx}px,${dy}px) scale(${1.12+q*.01}) rotate(${tl}deg)`,offset:.42},{transform:`translate(${dx*.9}px,${dy*.9}px) scale(1.06) rotate(${tl*.5}deg)`,offset:.52},{transform:"none"}],{duration:520,easing:"cubic-bezier(.3,.7,.3,1)",cpPunch:1})})}
+function fxDrawLite(e,delay){ // v2.1: COMPRAR leve · a carta voa do baralho até o lugar dela e vira (roda no modo leve e nas batalhas online)
+ fat(delay,()=>{const el=zel(e.id),r=zrc(e.id);if(!el||!r)return;
+  const x=r.x+r.w/2,y=r.y+r.h/2,d=zb.querySelector(`[data-dkr="${e.s==ME?"A":"E"}"]`),dr=d&&d.getBoundingClientRect(),sx=dr?dr.left+dr.width/2-x:0,sy=dr?dr.top+dr.height/2-y:-80,q=e.r||0;
+  el.style.zIndex=30;setTimeout(()=>{el.style.zIndex=""},700);
+  el.animate([{transform:`translate(${sx}px,${sy}px) perspective(500px) rotateY(90deg) scale(.25)`,opacity:0},{opacity:1,offset:.2},{transform:`translate(0,0) perspective(500px) rotateY(0) scale(${1.1+q*.02})`,opacity:1,offset:.78},{transform:"none",opacity:1}],{duration:480+q*30,easing:"cubic-bezier(.2,.8,.3,1)",cpPunch:1});
+  d&&d.animate([{transform:"scale(1)"},{transform:"scale(1.15,.85)",offset:.3},{transform:"none"}],{duration:300,cpPunch:1})})}
 function fxSnap(){const P={};zb.querySelectorAll("[data-z^='u:']").forEach(e=>{const r=e.getBoundingClientRect();P[e.dataset.z.slice(2)]={x:r.left,y:r.top,w:r.width,h:r.height,el:e}});PR=P}
 function fxFlush(){
  const B=BT;if(!B||!B.ev||!B.ev.length)return;const ev=B.ev.splice(0),P=PR||{};
@@ -5158,6 +5210,7 @@ function fxFlush(){
  const small=!!(B.lv||window.cpLite||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2));
  if(rebuilding)return;
  if(small){
+  if(!FXOFF()){let tp=0;ev.forEach(e=>{if(!e)return;if(e.k==="atk"){fxPunch(e,P,tp);tp+=330}else if(e.k==="draw"||((e.k==="cdr"||e.k==="place")&&e.s!=null&&(e.k==="cdr"||e.from==="d"))){fxDrawLite(e,tp);tp+=170}})}
   const seen=window.__CP_BATTLE_FX_SEEN||(window.__CP_BATTLE_FX_SEEN=new Map()),now=Date.now();
   for(let i=0,shown=0;i<ev.length&&shown<3;i++){
    const e=ev[i];if(!e||!(e.k==="dmg"||e.k==="heal"))continue;
@@ -5235,7 +5288,13 @@ function cpMorphKids(a,b){
  const A=Array.from(a.childNodes),B=Array.from(b.childNodes);
  for(let i=0;i<B.length;i++){if(i<A.length)cpMorphNode(A[i],B[i]);else a.appendChild(B[i])}
  for(let i=A.length-1;i>=B.length;i--)A[i].remove()}
+let cpZbTouch=0,cpZbPend=null,cpZbTt=0; // v2.1: com o dedo na tela escolhendo alvo, o redesenho espera (senão o toque se perde em mesas com vários jogadores)
+{const rel=()=>{clearTimeout(cpZbTt);cpZbTt=setTimeout(()=>{cpZbTouch=0;if(cpZbPend!=null){const h=cpZbPend;cpZbPend=null;if(BT&&!zb.hidden)cpZbSet(h)}},70)};
+ zb.addEventListener("touchstart",()=>{cpZbTouch=1;clearTimeout(cpZbTt);cpZbTt=setTimeout(rel,1200)},{passive:true,capture:true});
+ zb.addEventListener("touchend",rel,{passive:true,capture:true});zb.addEventListener("touchcancel",rel,{passive:true,capture:true})}
 function cpZbSet(html){
+ if(cpZbTouch&&SEL&&(SEL.m==="a"||SEL.m==="s")&&zb.firstChild){cpZbPend=html;return}
+ cpZbPend=null;
  if(window.cpNoMorph||!zb.firstChild){zb.innerHTML=html;return}
  try{const t=document.createElement("template");t.innerHTML=html;cpMorphKids(zb,t.content)}
  catch(x){console.warn("render incremental",x);zb.innerHTML=html}}
@@ -5280,8 +5339,8 @@ function zc(a){const B=BT;if(!B)return;if(String(a).startsWith("rx:"))return;
 else if(a[0]==="k"&&SEL){const i=+a.slice(1),ab=SEL.u.ab[i];if(!ab||SEL.u.cd[i]||B.ac<1)return;const ch=SEL.u.chg&&SEL.u.chg[i],pending=!!(ab.chargeMode&&ch&&B.n<ch.readyAt),ready=!!(ab.chargeMode&&ch&&B.n>=ch.readyAt);SEL.m="s";SEL.i=i;SEL.g={};SEL.preview=1;SEL.q=(ab.chargeMode&&!ready)?[]:[...new Set(ab.ef.map(e=>e.a).filter(x=>x==="e"||x==="a"))].filter(x=>(x==="e"?f:s).f.filter(Boolean).length>1);SEL.chargePending=pending;return zr()}
  if(a[0]=="u"){const id=a.slice(2),own=[...s.f,...s.r].find(u=>u&&u.id==id),en=f.f.find(u=>u&&u.id==id);
   if(SEL&&SEL.m==="w"){if(own&&s.f.includes(own)){const v=SEL.u;SEL=null;if(aSwap(B,own,v))zpost();else zr()}return}
-  if(SEL&&SEL.m=="a"){if(en&&aAtk(B,SEL.u,en))zpost();return}
-  if(SEL&&SEL.m==="s"){const k=SEL.q[0];if(k==="e"&&en)SEL.g.e=en;else if(k==="a"&&s.f.includes(own))SEL.g.a=own;else return;SEL.q.shift();return zr()}
+  if(SEL&&SEL.m=="a"){if(!en){toast("Toque numa carta INIMIGA para atacar (ou em Cancelar).");return}if(aAtk(B,SEL.u,en))zpost();else toast(tg_(B).includes(en)?"Não foi possível atacar agora.":"🛡 Esse alvo está protegido: ataque a carta que tem Provocar.");return}
+  if(SEL&&SEL.m==="s"){const k=SEL.q[0];if(k==="e"&&en)SEL.g.e=en;else if(k==="a"&&s.f.includes(own))SEL.g.a=own;else{toast(k==="e"?"Toque numa carta INIMIGA.":"Toque numa carta ALIADA em campo.");return}SEL.q.shift();return zr()}
   if(own){if(SEL&&SEL.u==own&&!SEL.m)return yinf(own);SEL={u:own,r:s.r.includes(own)};zr()}else{const x=zfnd(B,id);x&&yinf(x)}}}
 function zend(){const B=BT;if(B.zq)return;B.zq=1;const d=B.ev.length?1300/zspd():0;if(d)zr();setTimeout(()=>{if(BT===B)zend2()},d)}
 const gifts=()=>Object.values(S.gp||{}).reduce((a,b)=>a+(+b||0),0);
@@ -5302,8 +5361,8 @@ function zendG(B){fxEnd(B);const me=B.v,win=B.w>=0&&B.tm[me]==B.w,vs=B.p.filter(
  zb.innerHTML=`<div class="zres"><h2>${B.w<0?"Empate":win?"Vitória!":"Derrota"}</h2>${B.w<0?"":`<p class="zrw">${win?(vs.length>1?"Seu time venceu":"Você venceu"):"Venceu: "+vs.map(s=>s.n).join(" e ")}</p>`}<div class="two"><button class="bt gh" data-z="close">Voltar</button></div></div>`}
 // layout da mesa: 2x2 → inimigos em cima e seu time embaixo · todos contra todos → você embaixo e os outros à esquerda, em cima e à direita
 function zg(B,me,pn){const N=B.p.length,T=B.tm,two=N==4&&T[0]==T[2],oth=[...Array(N).keys()].map(k=>(me+k)%N).slice(1),
- seat=i=>{const x=B.p[i],mine=i==me,al=!mine&&T[i]==T[me],en=!mine&&!al;return`<div class="zq${i==B.t?" on":""}${x.life<1?" ko":""}${mine?" me":""}"><div class="zqh"><b>${x.n}${al?" 🤝":""}</b><span class="zl" data-lf="${mine?"A":"E"}">${hrt(x.life)}</span>${B.o&&B.o.r6?"":`<small data-dkr="${mine?"A":"E"}">🂠 ${x.dk.length}</small>`}</div>${en?"":tribeStatus(x)}${zs(x,en)}</div>`},
- lgp=`<p class="zlog">Turno ${B.n}/${MAXT}<br>${B.log.slice(-2).join("<br>")||"&nbsp;"}</p>`;
+ seat=i=>{const x=B.p[i],mine=i==me,al=!mine&&T[i]==T[me],en=!mine&&!al;return`<div class="zq${i==B.t?" on":""}${B.shl>0?" shl":""}${x.life<1?" ko":""}${mine?" me":""}"><div class="zqh"><b>${x.n}${al?" 🤝":""}</b><span class="zl" data-lf="${mine?"A":"E"}">${hrt(x.life)}</span>${B.o&&B.o.r6?"":`<small data-dkr="${mine?"A":"E"}">🂠 ${x.dk.length}</small>`}</div>${en?"":tribeStatus(x)}${zs(x,en)}</div>`},
+ lgp=`<p class="zlog">Turno ${B.n}/${MAXT}${B.shl>0?" · 🛡 Escudo de abertura":""}<br>${B.log.slice(-2).join("<br>")||"&nbsp;"}</p>`;
  const body=two?(()=>{const en=oth.filter(i=>T[i]!=T[me]),al=oth.find(i=>T[i]==T[me]);return`<div class="zqm t2"><div class="zqp">${en.map(seat).join("")}</div>${lgp}<div class="zqp b">${seat(me)}${seat(al)}</div></div>`})()
  :`<div class="zqm n${N}"><div class="zqt">${N==4?seat(oth[1]):""}</div><div class="zql">${seat(oth[0])}</div><div class="zqc">${lgp}</div><div class="zqr">${seat(oth[N-2])}</div><div class="zqb">${seat(me)}</div></div>`;
  return body+`<div class="zc">${pn}</div>`}
@@ -5609,14 +5668,14 @@ hxEx.push(
 hxEx.push(["Marca de caça",3,[{t:"mk",a:"e",p:30,n:2}]], ["Reação evasiva",3,[{t:"h",a:"s",p:15}],"ev"], ["Apoio coordenado",3,[{t:"at",a:"A",p:15,n:2}],"sk"], ["União de batalha",3,[{t:"df",a:"A",p:15,n:2}],"ae"], ["Última guarda",4,[{t:"sh",a:"A",p:15,n:2}],"am"], ["Pele resiliente",3,[{t:"df",a:"s",p:20,n:2}],"he"], ["Atordoar",4,[{t:"d",a:"e",m:1},{t:"st",a:"e",n:1}]],["Silêncio",3,[{t:"cu",a:"E",n:2}]],["Escudo mágico",4,[{t:"sh",a:"s",p:40,n:3}]],["Espinhos",4,[{t:"rf",a:"s",p:50,n:3}]],["Vampirismo",4,[{t:"ls",a:"s",p:60,n:3},{t:"d",a:"e",m:1}]],["Regeneração",4,[{t:"rg",a:"s",p:12,n:3}]],["Esquiva",3,[{t:"ev",a:"s",p:60,n:2}]],["Olho de águia",3,[{t:"cr",a:"s",p:50,n:3}]],["Invulnerável",5,[{t:"im",a:"s",n:1}]],["Provocar",3,[{t:"tn",a:"s",n:2},{t:"df",a:"s",p:30,n:2}]],["Purificar",3,[{t:"pu",a:"A"}]],["Execução",4,[{t:"ex",a:"e",co:"tl",cv:25}]],["Reviver",6,[{t:"rv",p:50}]],["Chuva de golpes",4,[{t:"mh",a:"e",n:4,m:.6}]],["Sangramento",3,[{t:"bl",a:"e",p:40,n:3}]],["Troca de vida",5,[{t:"sp",a:"e"}]],["Ação dupla",5,[{t:"ac",v:1},{t:"at",a:"s",p:20,n:2}]],["Último suspiro",3,[{t:"d",a:"E",m:2}],"mo"],["Chegada: chamar ao campo",3,[{t:"dr",v:1}],"in"],["Aura venenosa",3,[{t:"po",a:"E",p:6,n:2}],"ti"],["Contra-ataque",3,[{t:"d",a:"r",m:.8}],"da"],["Predador",3,[{t:"h",a:"s",p:20}],"ki"], ["Lança-chamas",3,[{t:"d",a:"e",m:2}],undefined,"fogo"], ["Rajada de Gelo",3,[{t:"d",a:"e",m:2}],undefined,"gelo"], ["Descarga",3,[{t:"d",a:"e",m:2}],undefined,"raio"]);
 const hxOp=(o,s)=>Object.keys(o).map(k=>`<option value="${k}"${k==s?" selected":""}>${o[k].n||o[k]}</option>`).join("");
 const hxTy=s=>FXG.map(g=>`<optgroup label="${g[0]}">${g[1].map(k=>`<option value="${k}"${k==s?" selected":""}>${FX[k].n}</option>`).join("")}</optgroup>`).join("");
-const hxPaint=()=>{$("hxl").innerHTML=HX.map((e,i)=>`<div class="hx"><select data-f="t">${hxTy(e.t)}</select>`+(FX[e.t].own?"":`<select data-f="a">${hxOp(TG,e.a)}</select>`)+FX[e.t].f.map(f=>f[3]?`<label>${f[1]}<select data-f="${f[0]}">${f[3].map(o=>`<option${o==(e[f[0]]??f[2])?" selected":""}>${o}</option>`).join("")}</select></label>`:`<label>${f[1]}<input data-f="${f[0]}" type="number" step="any" value="${e[f[0]]??f[2]}"></label>`).join("")+`<details class="hxm"${e.co||e.ch?" open":""}><summary>＋ Condição e chance</summary><label>Só se...<select data-f="co"><option value="">sempre</option>${hxOp(Object.fromEntries(Object.keys(CO).map(k=>[k,CO[k][0]])),e.co)}</select></label><label>Valor X da condição (%)<input data-f="cv" type="number" value="${e.cv||""}"></label><label>Chance % (vazio = sempre)<input data-f="ch" type="number" value="${e.ch||""}"></label></details><button class="bt gh" data-k="@hr${i}">Remover bloco</button></div>`).join("");HX.forEach((e,i)=>adxA["hr"+i]=()=>{hxRead();HX.splice(i,1);hxPaint()})};
+const hxPaint=()=>{$("hxl").innerHTML=HX.map((e,i)=>`<div class="hx"><select data-f="t">${hxTy(e.t)}</select>`+(FX[e.t].own?"":`<select data-f="a">${hxOp(FX[e.t].tgs?Object.fromEntries(Object.entries(TG).filter(([k])=>FX[e.t].tgs.includes(k))):TG,e.a)}</select>`)+FX[e.t].f.map(f=>f[3]?`<label>${f[1]}<select data-f="${f[0]}">${f[3].map(o=>`<option${o==(e[f[0]]??f[2])?" selected":""}>${o}</option>`).join("")}</select></label>`:`<label>${f[1]}<input data-f="${f[0]}" type="number" step="any" value="${e[f[0]]??f[2]}"></label>`).join("")+`<details class="hxm"${e.co||e.ch?" open":""}><summary>＋ Condição e chance</summary><label>Só se...<select data-f="co"><option value="">sempre</option>${hxOp(Object.fromEntries(Object.keys(CO).map(k=>[k,CO[k][0]])),e.co)}</select></label><label>Valor X da condição (%)<input data-f="cv" type="number" value="${e.cv||""}"></label><label>Chance % (vazio = sempre)<input data-f="ch" type="number" value="${e.ch||""}"></label></details><button class="bt gh" data-k="@hr${i}">Remover bloco</button></div>`).join("");HX.forEach((e,i)=>adxA["hr"+i]=()=>{hxRead();HX.splice(i,1);hxPaint()})};
 const hxRead=()=>{HX=[...cfg.querySelectorAll(".hx")].map((r,i)=>{const e={};r.querySelectorAll("[data-f]").forEach(x=>{const v=x.value;e[x.dataset.f]=x.tagName=="SELECT"?v:v===""?undefined:+v});if(e.t!=(HX[i]||{}).t){const o={t:e.t,a:e.a||"e"};FX[e.t].f.forEach(q=>o[q[0]]=q[2]);return o}if(!(e.ch>0&&e.ch<100))delete e.ch;if(!e.co){delete e.co;delete e.cv}return e})};
 const hxLoad=()=>{const a=ADM.ab.find(x=>x.id==$("hb").value)||{n:"",q:"",rc:3,ef:[]};$("hchg").value=a.chargeMode||"";$("hct").value=Math.max(1,+a.chargeTurns||1);$("hn").value=a.n;$("hq").value=a.q||"";$("hel").value=a.el||"carta";$("hel2").value=a.el2||"";$("hrc").value=a.rc;$("htr").value=a.tr||"u";cpSkillPreview();const hctWrap=$("hctWrap");if(hctWrap)hctWrap.hidden=a.chargeMode!=="turns";HX=JSON.parse(JSON.stringify(Array.isArray(a.ef)?a.ef.filter(e=>e&&FX[e.t]&&typeof FX[e.t].run==="function"):[]));hxPaint()};
 const hcLoad=()=>{{const q=$("qbi");if(q)q.innerHTML=qbiHtml($("hc").value)}const l=ADM.ca[$("hc").value]||[];[...$("hg").options].forEach(o=>o.selected=l.includes(o.value))};
 const adxHb=()=>{const o=ADM.ab.filter(a=>!a.solo).map(a=>`<option value="${a.id}">${a.el&&a.el!=="carta"?elEls(a).map(k=>EL[k]+" "+ELN[k]).join(" / ")+" · ":"🃏 "}${a.n}</option>`).join("");return adxD("h","✨ Habilidades",`<p class="mut" style="margin:0;text-transform:none;letter-spacing:0">Cada habilidade é uma lista de blocos (dano, cura, veneno, recarga, comprar, recuar...). Salvou, já vale nas batalhas. Depois dê a habilidade a qualquer carta.</p><button type="button" class="bt gh" data-cp-skill-audit="1">🔎 Verificar habilidades da biblioteca e das cartas</button>`+adxS("hb","Habilidade",`<option value="">➕ Nova habilidade</option>`+o+ADM.ab.filter(a=>a.solo).map(a=>`<option value="${a.id}">🔒 ${a.n} (${(byId(a.solo)||{n:"?"}).n})</option>`).join(""))+adxI("hn","Nome")+adxI("hq","Frase (opcional)")+adxS("hel","Elemento da habilidade",ELSKILL)+adxS("hel2","Elemento 2 (opcional)",ELOPT2)+`<div id="cp-skill-el-preview"></div>`+adxS("htr","Quando acontece",hxOp(TRG,"u"))+adxI("hrc","Recarga em turnos (só habilidade ativa · mínimo 1)",3,"number")+adxS("hchg","Preparação da habilidade",`<option value="">Sem carga</option><option value="same">Carregar e usar no mesmo turno · 2 ações</option><option value="turns">Carregar e usar em outro turno</option>`)+`<div id="hctWrap">${adxI("hct","Turnos de carga (1 = próximo turno)",1,"number")}</div>`+`<div id="hxl"></div>`+adxB("ha","➕ Adicionar bloco","cy")+`<label class="yck"><input type="checkbox" id="hso"> 🔒 Só para a carta escolhida em "Dar a uma carta" (já fica dada a ela e não entra na biblioteca)</label>`+adxB("hs","Salvar habilidade")+adxB("hd","Excluir habilidade","gh")+adxB("he","Criar habilidades de exemplo","gh")+adxS("hc","Dar a uma carta",adxCo())+cpFl("Habilidades dessa carta (toque para marcar várias)",`<select id="hg" multiple size="6">${o}</select>`)+`<div id="qbi">${qbiHtml(ALL[0]&&ALL[0].id)}</div>`+adxB("qe","✏️ Copiar originais para editar (cria cópias 🔒)","gh")+adxB("hk","Salvar habilidades da carta"))};
 Object.assign(adxA,{
 ha:()=>{hxRead();HX.push({t:"d",a:"e",m:1.5});hxPaint()},
-hs:()=>{hxRead();const n=$("hn").value.trim();if(!n)return toast("Dê um nome à habilidade.");if(!HX.length)return toast("Adicione ao menos 1 bloco.");if(HX.some(e=>!e||!FX[e.t]||typeof FX[e.t].run!=="function"))return toast("Há um bloco de efeito inválido. Remova ou substitua antes de salvar.");if(HX.some(e=>e.co&&!CO[e.co]))return toast("Há uma condição desconhecida. Corrija antes de salvar.");if(HX.some(e=>!FX[e.t].own&&(!e.a||!Object.prototype.hasOwnProperty.call(TG,e.a))))return toast("Há um bloco sem alvo válido. Escolha o alvo antes de salvar.");HX.forEach(e=>FX[e.t].f.forEach(q=>{if(!(e[q[0]]||e[q[0]]===0))e[q[0]]=q[2]}));const he=$("hel").value||"carta",he2=$("hel2").value||"",chargeMode=$("hchg").value||"",chargeTurns=Math.max(1,Math.min(6,Math.floor(+$("hct").value||1)));if(he2&&(he==="carta"||he==="normal"||he===he2))return toast("O segundo elemento precisa ser diferente e exige um primeiro elemento próprio.");const id=$("hb").value||"h"+rid(),a={id,n,q:$("hq").value.trim(),rc:Math.max(1,Math.floor(+$("hrc").value||3)),ef:HX,tr:$("htr").value=="u"?undefined:$("htr").value},i=ADM.ab.findIndex(x=>x.id==id);if(he!=="carta")a.el=he;if(he2)a.el2=he2;if(chargeMode){a.chargeMode=chargeMode;if(chargeMode==="turns")a.chargeTurns=chargeTurns}else{delete a.chargeMode;delete a.chargeTurns}{const ol=ADM.ab[i];if(ol&&ol.solo)a.solo=ol.solo}if($("hso")&&$("hso").checked&&$("hc").value&&!a.solo){a.solo=$("hc").value;const z=ADM.ca[a.solo]=ADM.ca[a.solo]||[];if(!z.includes(id))z.push(id)}i<0?ADM.ab.push(a):ADM.ab[i]=a;adxGo()},
+hs:()=>{hxRead();const n=$("hn").value.trim();if(!n)return toast("Dê um nome à habilidade.");if(!HX.length)return toast("Adicione ao menos 1 bloco.");if(HX.some(e=>!e||!FX[e.t]||typeof FX[e.t].run!=="function"))return toast("Há um bloco de efeito inválido. Remova ou substitua antes de salvar.");if(HX.some(e=>e.co&&!CO[e.co]))return toast("Há uma condição desconhecida. Corrija antes de salvar.");if(HX.some(e=>!FX[e.t].own&&(!e.a||!Object.prototype.hasOwnProperty.call(TG,e.a))))return toast("Há um bloco sem alvo válido. Escolha o alvo antes de salvar.");if(HX.some(e=>FX[e.t].tgs&&!FX[e.t].tgs.includes(e.a)))return toast("Transformar e copiar precisam de UMA carta como alvo (não vale \"todos\").");HX.forEach(e=>FX[e.t].f.forEach(q=>{if(!(e[q[0]]||e[q[0]]===0))e[q[0]]=q[2]}));const he=$("hel").value||"carta",he2=$("hel2").value||"",chargeMode=$("hchg").value||"",chargeTurns=Math.max(1,Math.min(6,Math.floor(+$("hct").value||1)));if(he2&&(he==="carta"||he==="normal"||he===he2))return toast("O segundo elemento precisa ser diferente e exige um primeiro elemento próprio.");const id=$("hb").value||"h"+rid(),a={id,n,q:$("hq").value.trim(),rc:Math.max(1,Math.floor(+$("hrc").value||3)),ef:HX,tr:$("htr").value=="u"?undefined:$("htr").value},i=ADM.ab.findIndex(x=>x.id==id);if(he!=="carta")a.el=he;if(he2)a.el2=he2;if(chargeMode){a.chargeMode=chargeMode;if(chargeMode==="turns")a.chargeTurns=chargeTurns}else{delete a.chargeMode;delete a.chargeTurns}{const ol=ADM.ab[i];if(ol&&ol.solo)a.solo=ol.solo}if($("hso")&&$("hso").checked&&$("hc").value&&!a.solo){a.solo=$("hc").value;const z=ADM.ca[a.solo]=ADM.ca[a.solo]||[];if(!z.includes(id))z.push(id)}i<0?ADM.ab.push(a):ADM.ab[i]=a;adxGo()},
 hd:()=>{const id=$("hb").value;if(!id)return;ADM.ab=ADM.ab.filter(x=>x.id!=id);Object.keys(ADM.ca).forEach(k=>ADM.ca[k]=ADM.ca[k].filter(x=>x!=id));adxGo()},
 he:()=>{hxEx.forEach(x=>{if(!ADM.ab.some(a=>a.n==x[0]))ADM.ab.push({id:"h"+rid(),n:x[0],q:"",rc:x[1],ef:x[2],tr:x[3],el:x[4],el2:x[5]})});adxGo()},
 hk:YHK,qe:YQE});
@@ -6137,7 +6196,7 @@ const txt=(s,max,W,nm)=>{let t=smart(String(s==null?"":s).replace(/[<>`\u0000-\u
  if(max&&t.length>max){W&&W(`${nm} muito longo: cortei em ${max} letras.`);t=t.slice(0,max).replace(/\s+\S*$/,"")+"…"}return t};
 
 // ---- vocabulário da ficha (nome em português → código interno do jogo). O código curto do jogo também vale.
-const TY={dano:"d",dano_percentual:"dp",dano_fixo:"dv",dano_vida_atual:"dh",dano_da_vida_atual:"dh",golpes_multiplos:"mh",eliminar:"ex",execucao:"ex",tirar_vida_inimigo:"lx",tirar_vida_do_inimigo:"lx",
+const TY={transformar:"tf",transformar_na_carta_do_alvo:"tf",transformar_em_carta_nova:"tfn",transformar_no_estado_atual:"tfa",transformar_com_debuff:"tfd",copiar_vida:"cpv",copiar_a_vida:"cpv",copiar_vida_do_alvo:"cpv",copiar_habilidades:"cph",copiar_habilidades_do_alvo:"cph",copiar_buffs:"cpb",copiar_buffs_do_alvo:"cpb",reverter_forma:"rt",reverter_transformacao:"rt",voltar_a_forma_original:"rt",reverter:"rt",dano:"d",dano_percentual:"dp",dano_fixo:"dv",dano_vida_atual:"dh",dano_da_vida_atual:"dh",golpes_multiplos:"mh",eliminar:"ex",execucao:"ex",tirar_vida_inimigo:"lx",tirar_vida_do_inimigo:"lx",
  cura:"h",cura_fixa:"hv",vida_maxima:"mx",regeneracao:"rg",roubo_de_vida:"ls",reviver:"rv",ganhar_vida:"lf",trocar_vida:"sp",
  ataque:"at",defesa:"df",escudo:"sh",reflexo:"rf",esquiva:"ev",critico:"cr",invulneravel:"im",provocar:"tn",purificar:"pu",copiar_ataque:"ca",mudar_elemento:"el",
  veneno:"po",sangramento:"bl",marcar:"mk",marca:"mk",marcar_alvo:"mk",vulnerabilizar:"mk",atordoar:"st",silenciar:"cu",desarmar:"dz",atrasar_habilidades:"ci",dissipar:"di",
@@ -6150,7 +6209,8 @@ const CDM={alvo_vida_ate:"tl",alvo_vida_baixa:"tl",alvo_vida_acima:"th",eu_vida_
 const PA={m:"m",mult:"m",multiplicador:"m",p:"p",pct:"p",porcentagem:"p",percentual:"p","%":"p",n:"n",turnos:"n",turno:"n",golpes:"n",duracao:"n",v:"v",valor:"v",vidas:"v",cartas:"v",acoes:"v",quantidade:"v",o:"o",poupar:"o",x:"x",elemento:"x",y:"y",elemento_2:"y",segundo_elemento:"y"};
 const LB={nome:"n",rank:"r",raridade:"r",elemento:"el",elemento2:"el2",elemento_2:"el2",segundo_elemento:"el2",selo:"sl",tribo:"tb",familia:"tb",grupo:"tb",vida:"hp",hp:"hp",dano:"atk",ataque:"atk",atk:"atk",historia:"d",frase:"q",quando:"tr",gatilho:"tr",recarga:"rc",chance:"ch",pacote:"pk",tipo:"tp"};
 const HURT=new Set(["d","dp","dv","dh","mh","ex","po","bl","st","cu","dz","ci","di","rd"]),HELP=new Set(["h","hv","rg","sh","ev","cr","im","tn","pu","ls","rf","rv"]),
- ENM=new Set(["e","E","r","w","x"]),ALY=new Set(["s","a","A","q","m","o"]),SIGN=new Set(["at","df","mx"]),BIGP=new Set(["dr","rv","lf","ac","pl","ex","lx","im","dc","mm","rd"]);
+ ENM=new Set(["e","E","r","w","x"]),ALY=new Set(["s","a","A","q","m","o"]),SIGN=new Set(["at","df","mx"]),BIGP=new Set(["dr","rv","lf","ac","pl","ex","lx","im","dc","mm","rd","tf","tfn","tfa","tfd","cph"]);
+const TFX=new Set(["tf","tfn","tfa","tfd","cpv","cph","cpb"]);
 const LIM={m:[.1,6],p:[-100,300],n:[1,10],v:[0,5000]},VL={dr:[1,3],vx:[1,2],lx:[1,2],lf:[1,2],ac:[1,2],pl:[1,3],dc:[1,3],mm:[1,5],cd:[0,6],ci:[1,5],dv:[1,2000],hv:[1,2000]};
 // Faixas oficiais de Vida e Dano para cartas novas.
 const CARD_STAT_RANGES=[
@@ -6165,7 +6225,7 @@ const CARD_STAT_RANGES=[
  {hp:[760,1150],atk:[170,300]}// SSS
 ];
 const pn=(k,t)=>k=="m"?"mult":k=="p"?"pct":k=="n"?(t=="mh"?"golpes":"turnos"):k=="v"?"valor":k=="o"?"poupar":k=="y"?"elemento_2":"elemento";
-const dflt=(t,g)=>HURT.has(t)?"e":SIGN.has(t)?(num(g.p)<0?"e":"s"):"s";
+const dflt=(t,g)=>HURT.has(t)||TFX.has(t)?"e":SIGN.has(t)?(num(g.p)<0?"e":"s"):"s";
 const rk=v=>{const m=String(v).toUpperCase().replace(/[^A-Z]+/g," ").match(/(?:^|\s)(SSS|SS|S|A|B|C|D|E|F)(?=\s|$)/);return m?R.findIndex(x=>x[0]==m[1]):-1};
 const trg=s=>{const n=SL(s);if(!n)return"u";if(has(TRG,n))return n;
  for(const[k,x]of[["u",/^ativ|manual|^usar/],["ae",/aliado.*entr|entr.*aliado|aliado.*chega|chega.*aliado/],["am",/aliado.*morr|morr.*aliado|aliado.*morre/],["in",/entr|chega|invoc|baixad|aparec|coloc.*campo|campo.*coloc/],["mo",/morr|mort|falec|destru|eliminad/],["ti",/inicio|comeco/],["te",/fim|final/],["da",/receb|sofr|dano|atingid/],["at",/atac/],["ki",/elimin|mata|derrot/],["sk",/habilid|skill/],["he",/curad|curar|cura/],["ev",/esquiv|desvi/]])if(x.test(n))return k;return null};
@@ -6174,7 +6234,7 @@ const trg=s=>{const n=SL(s);if(!n)return"u";if(has(TRG,n))return n;
 function cl(x,k,t,L,wa,nm){
  let[lo,hi]=(k=="v"&&VL[t])||(k=="n"&&t=="mh"?[1,8]:LIM[k]);
  if(k=="p"&&!SIGN.has(t))lo=Math.max(lo,1);
- if(k=="p"&&(t=="ev"||t=="cr"||t=="rv"))hi=Math.min(hi,100);
+ if(k=="p"&&(t=="ev"||t=="cr"||t=="rv"||t=="tfd"))hi=Math.min(hi,100);
  x=k=="m"?Math.round(x*100)/100:Math.round(x);
  const y=Math.min(hi,Math.max(lo,x));
  if(y!==x)wa.push(`${L}${nm}=${x} fora do limite (${lo} a ${hi}): usei ${y}.`);
@@ -6202,7 +6262,7 @@ function pEf(s,ln,er,wa){
   let a=null;
   if(alvo==null||alvo===""){a=dflt(t,g);wa.push(`${L}efeito ${tk} sem alvo: usei "${CAN[a]}".`)}
   else{const z=alvo.trim(),y=SL(z);a=has(TG,z)?z:has(TA,y)?TA[y]:null;
-   if(!a){er.push(`${L}alvo "${alvo}" não existe. Use: si, inimigo, todos_inimigos, aliado, todos_aliados, inimigo_aleatorio, inimigo_menos_vida, inimigo_mais_vida, aliado_aleatorio, aliado_menos_vida, outros_aliados ou todas_cartas.`);a="e"}}
+   if(!a){er.push(`${L}alvo "${alvo}" não existe. Use: si, inimigo, todos_inimigos, aliado, todos_aliados, inimigo_aleatorio, inimigo_menos_vida, inimigo_mais_vida, aliado_aleatorio, aliado_menos_vida, outros_aliados ou todas_cartas.`);a="e"}if(F.tgs&&!F.tgs.includes(a)){er.push(`${L}${F.n} copia UMA carta: use alvo inimigo, aliado, inimigo_aleatorio, inimigo_menos_vida, inimigo_mais_vida, aliado_aleatorio ou aliado_menos_vida (não vale si, todos ou outros_aliados).`);a="e"}}
   e.a=a}
  F.f.forEach(q=>{const k=q[0],nm=pn(k,t),v=g[k];
   if(v===undefined){e[k]=q[2];return}
@@ -6958,13 +7018,13 @@ function r6Lim(m,dk){return m&&m.bud?Math.min(+m.orc>0?+m.orc:1e9,orcamentoAuto(
 function r6Escolha(id,d,me){ // tela "Escolha suas 6" do duelo 1x1; grava d6a (criador) ou d6b (convidado); sem cronômetro
  const m=d.mods||{},deck=prs(me==0?d.da:d.db);if(!deck)return cancelarD();
  window.__r6w=id;DID=id;
- b2Pick({deck,bud:!!m.bud,limite:+d.lim||0,onCancel:()=>{window.__r6w=null;cancelarD()},onOk:u=>{
+ b2Pick({deck,capC:!!m.capC,bud:!!m.bud,limite:+d.lim||0,onCancel:()=>{window.__r6w=null;cancelarD()},onOk:u=>{
   const t="SEIS~"+u.map(x=>x.c.id+":"+x.lv).join(",");
   updateDoc(doc(db,"duelos",id),me==0?{d6a:t}:{d6b:t}).catch(e=>warn("duelo",e));
   modal(`<h4>⚔️ Batalha 2.0</h4><p><span class="cpx-wait"><i></i>⚔️</span><b>Aguardando ${esc((me==0?d.bn:d.an)||"o adversário")}…</b><br><small>Você já confirmou suas 6 cartas.</small></p><p class="mut">${duelModText(m,d.series)}</p><button class="bt gh" data-a="dx">Cancelar</button>`)}})}
 function lvStart(id,d,me){let A=prs(d.da),C=prs(d.db);const m=d.mods||{};if(!A||!C)return toast("Deck inválido · duelo cancelado");if(m.capC&&[...A,...C].some(x=>x.c.r>3))return toast("Duelo inválido · a restrição de Rank C não foi respeitada.");let ro={};
  if(m.r6){const A6=prs6(d.d6a),C6=prs6(d.d6b),inD=(x,D)=>x.every(y=>D.some(z=>z.c.id==y.c.id&&z.lv==y.lv)),lim=m.bud?(+d.lim>0?+d.lim:+m.orc||0):0; // revalida em cada celular
-  if(!A6||!C6||!inD(A6,A)||!inD(C6,C)||(m.bud&&lim>0&&(custoDeck(A6)>lim||custoDeck(C6)>lim))){updateDoc(doc(db,"duelos",id),{s:"x"}).catch(()=>{});window.__r6w=null;return toast("Duelo inválido · as 6 cartas não conferem.")}
+  if(!A6||!C6||(m.bud&&lim>0&&(custoDeck(A6)>lim||custoDeck(C6)>lim))){updateDoc(doc(db,"duelos",id),{s:"x"}).catch(()=>{});window.__r6w=null;return toast("Duelo inválido · as 6 cartas não conferem.")}
   A=A6;C=C6;ro={r6:1,bud:m.bud?1:0}}
  const prev={vidaMult:CONFIG.vidaMult,acoes:CONFIG.acoes,acaoIni:CONFIG.acaoIni,danoMult:CONFIG.danoMult};if(m.hp2)CONFIG.vidaMult=Math.max(.1,+m.vidaMult||((+CONFIG.vidaMult||1)*2));if(m.act3){CONFIG.acoes=3;CONFIG.acaoIni=3}window.LV={id,me,qn:0,q:[],d:0,rr:prng(+d.sd||1),lt:Date.now(),mods:m,series:d.series&&d.series.bestOf===3?d.series:null,seriesIntermission:false,aUid:d.a||"",bUid:d.b||"",prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();zgo({n:d.an,u:A},{n:d.bn,u:C},{m:"f",...ro});if(m.noSkills&&BT)BT.p.forEach(seat=>[...seat.dk,...seat.f,...seat.r].forEach(u=>{if(u){u.ab=[];u.ps=[];u.cd=[];u.chg=[]}}));zr()}
 function duelModText(m,s){m=m||{};const a=[];if(m.hp2)a.push("❤️ Vida das cartas ×2");if(m.act3)a.push("⚡ 3 ações por turno");if(m.capC)a.push("🛡️ Rank máximo C");if(m.doubleDamage)a.push("💥 Dano ×2");if(m.noSkills)a.push("🚫 Sem habilidades");if(m.r6)a.push(m.bud?"🎴 Batalha 2.0 · 6 cartas · com orçamento":"🎴 Batalha 2.0 · 6 cartas · sem orçamento");if(m.fastTurns)a.push("⏱ Turnos de 25 s");if(m.draft)a.push("🎴 Draft · 12 escolhas de 3");if(s&&s.bestOf===3)a.push("🏆 Melhor de 3");return a.length?a.join(" · "):"Sem modificadores"}
@@ -7080,7 +7140,7 @@ function mzEscolha(id,d){ // Batalha 2.0 em grupo: cada jogador escolhe suas 6 (
 // cada jogador entra com o deck de 12 cartas (ou as 6 escolhidas, na Batalha 2.0) e a luta roda no motor normal do jogo, com a mesma semente nos celulares
 function mzBegin(id,d){let sd=d.st.map(u=>({n:d.j[u]&&d.j[u].n||"?",u:prs(d.j[u]&&d.j[u].dk)}));if(sd.some(x=>!x.u))return toast("Deck inválido · mesa cancelada");window.__mzc=null;let ro={};
  if(d.r6){const lim=d.bud?(+d.lim>0?+d.lim:+d.orc||0):0,six=d.st.map(u=>prs6(d.j[u]&&d.j[u].six)),inD=(x,D)=>x.every(y=>D.some(z=>z.c.id==y.c.id&&z.lv==y.lv)); // revalida em cada celular
-  if(six.some(x=>!x)||six.some((x,i)=>!inD(x,sd[i].u))||(d.bud&&lim>0&&six.some(x=>custoDeck(x)>lim))){updateDoc(doc(db,"mesas",id),{s:"x"}).catch(()=>{});return toast("Mesa inválida · as 6 cartas não conferem.")}
+  if(six.some(x=>!x)||(d.bud&&lim>0&&six.some(x=>custoDeck(x)>lim))){updateDoc(doc(db,"mesas",id),{s:"x"}).catch(()=>{});return toast("Mesa inválida · as 6 cartas não conferem.")}
   sd=sd.map((x,i)=>({...x,u:six[i]}));ro={r6:1,bud:d.bud?1:0}}
  const m=d.mods||{},prev={vidaMult:CONFIG.vidaMult,acoes:CONFIG.acoes,acaoIni:CONFIG.acaoIni,danoMult:CONFIG.danoMult};
  if(m.hp2)CONFIG.vidaMult=Math.max(.1,(+CONFIG.vidaMult||1)*2);if(m.act3){CONFIG.acoes=3;CONFIG.acaoIni=3}if(m.doubleDamage)CONFIG.danoMult=(+CONFIG.danoMult||1)*2;
@@ -7577,6 +7637,62 @@ sair=function(){if(!confirm("Sair da conta de "+ME.n+"?"))return;cpPresenceStop(
     }
     pump();
   };
+
+  /* ===== Proteção contra cartas diferentes entre os celulares (dessincronia nas batalhas online) =====
+     Causa: quando o ADM muda/equilibra cartas, os outros aparelhos guardam o conteúdo novo mas só passam a usá-lo
+     depois de recarregar. A batalha é recalculada em cada celular a partir das mesmas jogadas; com dados de carta
+     diferentes os resultados divergem (travadas, "fora de sincronia", cartas morrendo do nada).
+     1) Antes de criar/aceitar uma batalha online, se há conteúdo novo do ADM pendente, pede para recarregar.
+     2) Durante a batalha, cada celular grava uma "impressão digital" das cartas usadas; se forem diferentes, avisa e oferece recarregar
+        (a batalha é retomada do histórico depois de recarregar). */
+  const cpDataPending=()=>{
+    if(!window.__cpAdmReloadPending)return false;
+    const t="Cartas atualizadas pelo ADM",m="O ADM mudou ou equilibrou cartas e este aparelho ainda usa os dados antigos. Recarregue o jogo antes de batalhar online, senão a batalha dessincroniza.";
+    try{if(typeof ask==="function")ask(t,m,"Recarregar",()=>location.reload());else toast(m)}catch(e){toast(m)}
+    return true;
+  };
+  const enviarDesafioBase=enviarDesafio;
+  enviarDesafio=function(){if(cpDataPending())return;return enviarDesafioBase.apply(this,arguments)};
+  const aceitarDBase=aceitarD;
+  aceitarD=function(){if(cpDataPending())return;return aceitarDBase.apply(this,arguments)};
+  const mzCreateBase=mzCreate;
+  mzCreate=function(){if(cpDataPending())return;return mzCreateBase.apply(this,arguments)};
+  const mzJoinBase=mzJoin;
+  mzJoin=function(){if(cpDataPending())return;return mzJoinBase.apply(this,arguments)};
+  const cpDuelFp=B=>{
+    try{
+      const rows=[];
+      B.p.forEach((seat,si)=>[...seat.dk,...seat.f,...seat.r].filter(Boolean).forEach(u=>{const c=u.c||{};rows.push([si,c.id,c.r,c.hp,c.atk,c.tb||"",JSON.stringify(c.sk||[]),u.mx,u.atk].join("~"))}));
+      rows.sort();const text=rows.join("|");let h=5381;for(let i=0;i<text.length;i++)h=((h<<5)+h+text.charCodeAt(i))|0;
+      return (h>>>0).toString(36)+"."+rows.length;
+    }catch(e){return ""}
+  };
+  const cpSendFp=()=>{
+    const X=window.LV,B=typeof BT!=="undefined"?BT:null;if(!X||!B||X.fpSent||X.rebuilding)return;
+    const fp=cpDuelFp(B);if(!fp)return;X.fpSent=1;X.myFp=fp;
+    updateDoc(doc(db,X.g?"mesas":"duelos",X.id),{["fp_"+X.me]:fp}).catch(e=>console.warn("impressão das cartas",e));
+  };
+  const cpCheckFp=d=>{
+    const X=window.LV;if(!X||X.fpWarned||!d)return;
+    const vals=Object.keys(d).filter(k=>/^fp_\d+$/.test(k)).map(k=>d[k]).filter(Boolean);
+    if(vals.length<2||new Set(vals).size<2)return;
+    X.fpWarned=1;
+    const m="Os celulares estão com cartas diferentes (o ADM mudou algo e um deles ainda usa os dados antigos). Isso causa travadas e dessincronia. Recarregue o jogo em todos os celulares: a batalha continua de onde parou.";
+    try{if(typeof ask==="function")ask("Cartas diferentes nos celulares",m,"Recarregar",()=>location.reload());else toast(m)}catch(e){toast(m)}
+  };
+  /* Voltar do segundo plano / tela bloqueada: o relógio do turno recomeça, para o jogo não passar a vez
+     nem encerrar a luta por "duas vezes sem jogar" por causa do tempo em que o app ficou parado. */
+  document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)return;
+    const X=window.LV,B=typeof BT!=="undefined"?BT:null;
+    if(X&&B&&!B.over&&!X.repairing)X.lt=Date.now();
+  });
+  const lvCmFp=lvCm;
+  lvCm=function(d){try{cpCheckFp(d)}catch(e){}return lvCmFp.apply(this,arguments)};
+  const lvStartFp=lvStart;
+  lvStart=function(){const r=lvStartFp.apply(this,arguments);try{cpSendFp()}catch(e){}return r};
+  const mzBeginFp=mzBegin;
+  mzBegin=function(){const r=mzBeginFp.apply(this,arguments);try{cpSendFp()}catch(e){}return r};
   const lvSyncBase=window.lvSync;
   window.lvSync=async function(){
     const L=window.LV;if(!L)return;
@@ -9508,6 +9624,9 @@ document.addEventListener('pointerout',e=>{if(cur&&!cur.contains(e.relatedTarget
         if(e.t==="hv"&&typeof e.v==="number")e.v=Math.max(1,Math.round(between(ST[card.r][0]*.18,ST[card.r][0]*.55,rand)));
         return e;
       });
+      // Reescreve o texto da habilidade com os valores novos (mesma função usada na batalha),
+      // para a descrição da carta não ficar com os números antigos depois de equilibrar.
+      try{if(typeof dsc==="function"&&Array.isArray(spec.ef)&&spec.ef.length)a[2]=dsc(spec)}catch(err){}
       return a;
     });
     return Array.isArray(source[0])?out:out[0];
@@ -9929,11 +10048,15 @@ if(y>0&&Math.abs(scrollY-y)>1)scrollTo(0,y);H.style.scrollBehavior=sb}
 const go=()=>{clearTimeout(tm);tm=setTimeout(fit,120)};
 const m=D.getElementById("m");if(m)new MutationObserver(go).observe(m,{childList:true,subtree:true});
 addEventListener("resize",()=>{if(innerWidth!==lw){lw=innerWidth;go()}});addEventListener("orientationchange",()=>{lw=innerWidth;go()});
-D.addEventListener("touchstart",()=>{touching=1;clearTimeout(tt)},{passive:true,capture:true});
+/* Trava de segurança: se a aba é redesenhada no meio do toque (ex.: toque duplo), o touchend nunca chega ao document
+   e "touching" ficava preso em 1, deixando a tela grande até o próximo arrasto. Agora ele se solta sozinho. */
+const arm=()=>{clearTimeout(tt);tt=setTimeout(()=>{touching=0;if(pend)go()},900)};
+D.addEventListener("touchstart",()=>{touching=1;arm()},{passive:true,capture:true});
+D.addEventListener("touchmove",()=>{if(touching)arm()},{passive:true,capture:true});
 const rel=()=>{clearTimeout(tt);tt=setTimeout(()=>{touching=0;if(pend)go()},300)};
 D.addEventListener("touchend",rel,{passive:true,capture:true});D.addEventListener("touchcancel",rel,{passive:true,capture:true});
 go()})();</script>
-<script id="cp-lite-anim">(()=>{const A=Element.prototype.animate;if(!A)return;Element.prototype.animate=function(k,o){if(window.cpLite)o=typeof o==="number"?1:Object.assign({},o,{duration:1,delay:0,endDelay:0,iterations:1});return A.call(this,k,o)}})();</script>
+<script id="cp-lite-anim">(()=>{const A=Element.prototype.animate;if(!A)return;Element.prototype.animate=function(k,o){if(window.cpLite&&!(o&&o.cpPunch))o=typeof o==="number"?1:Object.assign({},o,{duration:1,delay:0,endDelay:0,iterations:1});return A.call(this,k,o)}})();</script>
 
 <style id="cp-admin-rank-multipick-and-sss-solid-rgb-2026">
 /* ADM: seleção combinável dos nove ranks e filtros mais detalhados */
