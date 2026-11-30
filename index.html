@@ -4918,15 +4918,15 @@ const dm=(a,t,m=1,attackElements=null)=>Math.max(1,Math.round(AT(a)*m*(CONFIG.da
 const shf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cur_=B=>B.p[B.t],foe_=B=>{if(B.p.length>2&&B.o&&B.o.m==="boss"&&B.t===0){const n=B.p.length-1,start=(Math.max(1,B.n)-1)%n,ids=Array.from({length:n},(_,i)=>1+(start+i)%n);return B.p[ids.find(i=>B.p[i]&&B.p[i].life>0&&B.p[i].f.some(Boolean))??ids.find(i=>B.p[i]&&B.p[i].life>0)??ids[0]]}return B.p.length>2?rv_(B):B.p[1-B.t]},cn_=s=>s.f.filter(Boolean).length+s.r.length,lg=(B,t)=>{B.log.push(t);B.log.length>30&&B.log.shift()};
 // ===== BATALHA EM GRUPO no motor real: 2x2 (times) e todos contra todos (3 ou 4) · B.tm[i] = time do lado i · lado com vida 0 está fora =====
-const ens_=(B,i=B.t)=>B.p.filter((s,j)=>B.tm[j]!=B.tm[i]&&s.life>0),en_=(B,i=B.t)=>ens_(B,i).flatMap(s=>s.f.filter(Boolean)),rv_=B=>{const n=B.p.length;for(let k=1;k<=n;k++){const j=(B.t+k)%n;if(B.tm[j]!=B.tm[B.t]&&B.p[j].life>0)return B.p[j]}return B.p[(B.t+1)%n]},tg_=B=>B.p.length>2?ens_(B).flatMap(s=>tn(s.f.filter(Boolean))):tn(foe_(B).f.filter(Boolean));
+const ens_=(B,i=B.t)=>B.p.filter((s,j)=>B.tm[j]!=B.tm[i]&&s.life>0),en_=(B,i=B.t)=>ens_(B,i).flatMap(s=>s.f.filter(Boolean)),rv_=B=>{const n=B.p.length;for(let k=1;k<=n;k++){const j=(B.t+k)%n;if(B.tm[j]!=B.tm[B.t]&&B.p[j].life>0)return B.p[j]}return B.p[(B.t+1)%n]},al_=(B,i=B.t)=>[B.p[i],...(B.o&&B.o.share?B.p.filter((s,j)=>j!==i&&B.tm[j]===B.tm[i]&&s.life>0):[])].flatMap(s=>s.f.filter(Boolean)),tg_=B=>B.p.length>2?ens_(B).flatMap(s=>tn(s.f.filter(Boolean))):tn(foe_(B).f.filter(Boolean));
 function finG(B,why){const sc=t=>{const L=B.p.filter((s,j)=>B.tm[j]==t);return[L.reduce((x,s)=>x+Math.max(0,s.life),0),L.reduce((x,s)=>x+(s.life>0?[...s.f,...s.r].filter(Boolean).reduce((y,u)=>y+u.hp,0):0),0)]};let w=-1,b=null,tie=0;[...new Set(B.tm)].forEach(t=>{const c=sc(t);if(!b||c[0]>b[0]||c[0]==b[0]&&c[1]>b[1]){w=t;b=c;tie=0}else if(c[0]==b[0]&&c[1]==b[1])tie=1});B.over=1;B.w=tie?-1:w;B.why=why;return 1}
 function qtS(B,s){const x=B.p[s];if(!x||x.life<1)return;x.life=0;lg(B,`🚪 ${x.n} saiu da mesa`);B.ev.push({k:"life",s,n:0});chk(B);if(!B.over&&B.t==s)endT(B)}
 function qtL(B,s){const L=window.LV;L&&(L.rm=1);try{qtS(B,s)}finally{L&&(L.rm=0)}}
-function nb(a,b,o){const sd=x=>({n:x.n+(typeof relIcons=="function"?relIcons(x.rel,o):""),life:o&&o.r6?6:CONFIG.vidas||5,dk:shf(x.u).map(y=>typeof relUnit=="function"?relUnit(mk(y.c,y.lv,y.s||1),x.rel,o):mk(y.c,y.lv,y.s||1)),f:[null,null,null],r:[],drew:0}),LS=Array.isArray(a)?a:[a,b],B={p:LS.map(sd),t:o&&o.first!=null?o.first:Math.random()*LS.length|0,n:1,ac:1,log:[],over:0,o,kl:LS.map(()=>0),hit:[],ev:[],tm:o&&o.tm||LS.map((_,i)=>i)};B.st=B.t;if(o&&o.m==="g"&&B.p.length>2)B.shl=B.p.length; /* v2.1: ESCUDO DE ABERTURA · todos imunes a dano até cada jogador jogar 1 vez (1ª rodada) */
+function nb(a,b,o){const sd=x=>({n:x.n+(typeof relIcons=="function"?relIcons(x.rel,o):""),life:o&&o.r6?6:CONFIG.vidas||5,dk:shf(x.u).map(y=>typeof relUnit=="function"?relUnit(mk(y.c,y.lv,y.s||1),x.rel,o):mk(y.c,y.lv,y.s||1)),f:[null,null,null],r:[],drew:0}),LS=Array.isArray(a)?a:[a,b],B={p:LS.map(sd),t:o&&o.first!=null?o.first:Math.random()*LS.length|0,n:1,ac:1,log:[],over:0,o,kl:LS.map(()=>0),hit:[],ev:[],tm:o&&o.tm||LS.map((_,i)=>i)};B.st=B.t;if(o&&o.m==="g"&&B.p.length>2&&!o.simul)B.shl=B.p.length; /* v2.1: ESCUDO DE ABERTURA · todos imunes a dano até cada jogador jogar 1 vez (1ª rodada) */
  B.p.forEach(s=>{if(o&&o.r6){for(let k=0;k<3;k++){const u=s.dk.shift();if(u)s.f[k]=u}while(s.dk.length)s.r.push(s.dk.shift());return}const u=s.dk.shift();if(u)s.f[0]=u});applyTribeSynergy(B);stT(B,1);for(let i=0;i<B.p.length&&!B.over;i++)for(const u of(o&&o.r6?B.p[i].f.slice():[B.p[i].f[0]])){if(u&&!B.over){trg(B,u,i,"in");trgTeam(B,i,"ae",u);chk(B)}}return B}
 function stT(B,first){const s=cur_(B);B.ac=first?(CONFIG.acaoIni||1):(CONFIG.acoes||2);s.drew=0;B.hit=[];s.f.forEach(u=>{if(!u)return;const p=bs(u,"po"),b=u.bf.filter(x=>x.k=="bl").reduce((a,x)=>a+x.v,0),r=bs(u,"rg");if(p>0)hurt(B,u,Math.max(1,Math.round(u.mx*p/100)),null);if(b>0)hurt(B,u,b,null);if(r>0&&u.hp>0){const h=Math.min(u.mx-u.hp,Math.round(u.mx*r/100));u.hp+=h;if(h>0)trg(B,u,B.t,"he")}if(u.hp>0)trg(B,u,B.t,"ti")});chk(B);[...s.f,...s.r].forEach(u=>{if(!u)return;const z=bs(u,"st")>0,m=z||bs(u,"cu")>0;u.u=z||bs(u,"dz")>0?1:0;u.cd=u.cd.map(x=>Math.max(m?1:0,x-(z?0:1)));u.bf=u.bf.map(b=>({...b,n:b.n-1})).filter(b=>b.n>0);if(u.tft>0&&--u.tft<=0)tfRestore(B,u,"fim da duração")})}
 function fin(B,why){B.over=1;if(why==="tempo"){try{lg(B,`⏳ Limite de ${MAXT} turnos: vence quem tem mais vidas (empate: mais vida total nas cartas)`);if(!(window.LV&&(window.LV.rebuilding||window.LV.repairing)))toast(`⏳ Limite de ${MAXT} turnos · vence quem tem mais vidas`)}catch(_){}}if(B.p.length>2)return finG(B,why);const[a,b]=B.p;let w=a.life>b.life?0:a.life<b.life?1:-1;if(w<0){const h=s=>[...s.f,...s.r].filter(Boolean).reduce((x,u)=>x+u.hp,0);w=h(a)>h(b)?0:h(a)<h(b)?1:-1}B.w=w;B.why=why;return 1}
-const chk=B=>{const r=chk_(B);try{b2Ult(B)}catch(_){}try{applyTribeSynergy(B)}catch(_){}return r},chk_=B=>{if(!B||B.over)return B&&B.over?1:0;if(B.p.length>2){const vivos=B.p.map((s,i)=>({s,i})).filter(x=>x.s&&x.s.life>0),times=new Set(vivos.map(x=>B.tm&&B.tm[x.i]!=null?B.tm[x.i]:x.i));return vivos.length<2||times.size<2?fin(B,"vidas"):0}return B.p[0].life<1||B.p[1].life<1?fin(B,"vidas"):0};
+const chk=B=>{if(B&&B.hold)return 0;const r=chk_(B);try{b2Ult(B)}catch(_){}try{applyTribeSynergy(B)}catch(_){}return r},chk_=B=>{if(!B||B.over)return B&&B.over?1:0;if(B.p.length>2){const vivos=B.p.map((s,i)=>({s,i})).filter(x=>x.s&&x.s.life>0),times=new Set(vivos.map(x=>B.tm&&B.tm[x.i]!=null?B.tm[x.i]:x.i));return vivos.length<2||times.size<2?fin(B,"vidas"):0}return B.p[0].life<1||B.p[1].life<1?fin(B,"vidas"):0};
 function hurt(B,t,d,src,elementCtx=null){
  const duelState=window.LV;
  if(d>0&&B&&B.o&&B.o.m==="f"&&duelState&&duelState.id&&duelState.mods&&duelState.mods.doubleDamage)d=Math.round(d*2);
@@ -4940,8 +4940,9 @@ function hurt(B,t,d,src,elementCtx=null){
  if(d>0)trg(B,t,i,"da");
  const dead=t.hp<=0,visualEls=elementCtx&&elementCtx.atacante?elementCtx.atacante:src?elEls(src):["normal"];
  B.ev.push({k:"dmg",id:t.id,s:i,d,mx:t.mx,dead,r:src?src.c.r:t.c.r,el:elementCtx&&elementCtx.elemento||visualEls[0]||"normal",el2:visualEls[1]||"",mult:elementCtx&&elementCtx.multiplicador,state:elementCtx&&elementCtx.estado,elemental:!!(elementCtx&&Array.isArray(elementCtx.atacante)),tr:t.c.r});
- if(d>0&&src){const l=bs(src,"ls"),rf=bs(t,"rf");if(l>0&&src.hp>0){const before=src.hp;src.hp=Math.min(src.mx,src.hp+Math.round(d*l/100));const healed=src.hp-before;if(healed>0){const sourceSeat=sdx(B,src);lg(B,`🧛 ${src.c.n} roubou ${healed} vida`);B.ev.push({k:"heal",id:src.id,v:healed,r:src.c.r});if(sourceSeat>=0)trg(B,src,sourceSeat,"he")}}if(rf>0&&src!==t&&src.hp>0&&sdx(B,src)>=0)hurt(B,src,Math.max(1,Math.round(d*rf/100)),null)}
+ if(d>0&&src){const l=bs(src,"ls"),rf=bs(t,"rf");if(l>0&&B.defer)B.lsq.push({src,v:Math.round(d*l/100)});else if(l>0&&src.hp>0){const before=src.hp;src.hp=Math.min(src.mx,src.hp+Math.round(d*l/100));const healed=src.hp-before;if(healed>0){const sourceSeat=sdx(B,src);lg(B,`🧛 ${src.c.n} roubou ${healed} vida`);B.ev.push({k:"heal",id:src.id,v:healed,r:src.c.r});if(sourceSeat>=0)trg(B,src,sourceSeat,"he")}}if(rf>0&&src!==t&&src.hp>0&&sdx(B,src)>=0)hurt(B,src,Math.max(1,Math.round(d*rf/100)),null)}
  if(t.hp>0)return;
+ if(B.defer){B.pend.push({t,src});return} // turno simultâneo: as mortes da fatia são aplicadas juntas
  const seat=B.p[i];seat.f[seat.f.indexOf(t)]=null;gy(seat,t);seat.life--;B.ev.push({k:"life",s:i,n:seat.life});
  {const kk=B.p.length>2?(src?sdx(B,src):-1):1-i;if(kk>=0)B.kl[kk]++}
  lg(B,`💥 ${t.c.n} caiu · ${seat.n} perde 1 vida`);trg(B,t,i,"mo");trgTeam(B,i,"am",t);if(src){const j=sdx(B,src);j>=0&&trg(B,src,j,"ki")}
@@ -4964,8 +4965,9 @@ function aDraw(B){const r=aDraw_(B);try{applyTribeSynergy(B)}catch(_){}return r}
 function aDraw_(B){const s=cur_(B);if(s.r.length>=3+(s.rx||0)||!s.dk.length)return 0;const u=s.dk.shift();s.r.push(u);bump("draw");B.hit=[];lg(B,`${s.n} comprou uma carta para a reserva`);B.ev&&B.ev.push({k:"draw",s:B.t,id:u.id,r:u.c.r,el:elEls(u)[0]});return 1}
 function aPlace(B,u){const s=cur_(B),i=s.f.indexOf(null);if(B.ac<1||i<0||!s.r.includes(u))return 0;s.r.splice(s.r.indexOf(u),1);s.f[i]=u;B.ac--;B.hit=[];lg(B,`${s.n} colocou ${u.c.n} em campo`);B.ev.push({k:"place",s:B.t,id:u.id,r:u.c.r,el:elEls(u)[0]});trg(B,u,B.t,"in");trgTeam(B,B.t,"ae",u);chk(B);return 1}
 function aAtk(B,u,t){const s=cur_(B);if(B.ac<1||u.u||!s.f.includes(u)||!tg_(B).includes(t))return 0;B.ac--;u.u=1;const els=elEls(u),r=elCalc(els,elEls(t)),d=dm(u,t,1,els),hctx={atacante:els,elemento:r.elemento,multiplicador:r.multiplicador,estado:r.estado};B.hit=[t.id];lg(B,`⚔ ${u.c.n} atacou ${t.c.n}: −${d}${r.multiplicador!==1?` · ${EL[r.elemento]} ${ELN[r.elemento]} → ${elEls(t).map(k=>EL[k]+" "+ELN[k]).join(" / ")} · ×${String(r.multiplicador).replace(".",",")}`:""}`);B.ev.push({k:"atk",a:u.id,t:t.id,s:B.t,r:u.c.r,el:r.elemento,el2:els[1]||"",mult:r.multiplicador,state:r.estado});hurt(B,t,d,u,hctx);u.hp>0&&trg(B,u,B.t,"at");chk(B);return 1}
-const tgt=(B,u,a,g)=>{const E=B.p.length>2?en_(B):foe_(B).f.filter(Boolean),A=cur_(B).f.filter(Boolean),rn=l=>l.length?[l[Math.random()*l.length|0]]:[],mn=(l,f)=>l.length?[l.reduce((m,x)=>f(x)<f(m)?x:m)]:[];return a=="s"?[u]:a=="E"?E:a=="A"?A:a=="r"?rn(E):a=="w"?mn(E,x=>x.hp):a=="x"?mn(E,x=>-x.hp):a=="q"?rn(A):a=="m"?mn(A,x=>x.hp/x.mx):a=="o"?A.filter(x=>x!=u):a=="T"?[...E,...A]:a=="e"?[E.includes(g.e)?g.e:E[0]].filter(Boolean):[A.includes(g.a)?g.a:A.includes(u)?u:A[0]].filter(Boolean)};
+const tgt=(B,u,a,g)=>{const E=B.p.length>2?en_(B):foe_(B).f.filter(Boolean),A=al_(B),rn=l=>l.length?[l[Math.random()*l.length|0]]:[],mn=(l,f)=>l.length?[l.reduce((m,x)=>f(x)<f(m)?x:m)]:[];return a=="s"?[u]:a=="E"?E:a=="A"?A:a=="r"?rn(E):a=="w"?mn(E,x=>x.hp):a=="x"?mn(E,x=>-x.hp):a=="q"?rn(A):a=="m"?mn(A,x=>x.hp/x.mx):a=="o"?A.filter(x=>x!=u):a=="T"?[...E,...A]:a=="e"?[E.includes(g.e)?g.e:E[0]].filter(Boolean):[A.includes(g.a)?g.a:A.includes(u)?u:A[0]].filter(Boolean)};
 function aSk(B,u,i,g={}){const s=cur_(B),ab=u&&u.ab&&u.ab[i];if(!B||B.ac<1||!ab||u.cd[i]>0||!s.f.includes(u))return 0;u.chg=u.chg||u.ab.map(()=>null);const mode=ab.chargeMode||"",charge=u.chg[i],ready=!!(charge&&B.n>=charge.readyAt);if(mode==="same"&&!charge&&B.ac<2)return 0;if(mode&&!ready){if(charge)return 0;const turns=mode==="same"?0:Math.max(1,Math.min(6,Math.floor(+ab.chargeTurns||1)));B.ac--;u.chg[i]={readyAt:B.n+turns,mode,startedAt:B.n};B.hit=[];lg(B,`⏳ ${u.c.n} começou a carregar ${ab.n}${turns?` · pronta em ${turns} turno(s)`:" · pode usar ainda neste turno"}`);B.ev.push({k:"charge",id:u.id,s:B.t,i,n:"Carregando · "+ab.n,turns,el:elSkillEls(ab,u)[0]||"normal",r:u.c.r});chk(B);return 1}const used=elSkillEls(ab,u);B.ac--;u.cd[i]=ab.rc;u.chg[i]=null;B.hit=[];lg(B,`✦ ${u.c.n} usou ${ab.n}${mode?" · carga liberada":""}`);B.ev.push({k:"sk",id:u.id,s:B.t,r:u.c.r,el:used[0]||"normal",el2:used[1]||"",n:ab.n});try{cpxSkill(u.c,ab,u)}catch(e){}
+ if(g.a&&!s.f.includes(g.a)&&al_(B).includes(g.a)&&ab.ef.some(e=>e.a==="a"))lg(B,`🤝 ${ab.n} foi na carta da dupla: ${g.a.c.n}`);
  runEf(B,u,ab.ef,i,g,ab);
  if(u.hp>0)trg(B,u,B.t,"sk");chk(B);return 1}
 function endT(B){if(!B||B.over)return;const atual=cur_(B);if(B.shl>0){B.shl--;if(B.shl<1){B.shl=0;lg(B,"🛡 O escudo de abertura acabou · agora vale o dano!")}}if(atual&&atual.rxt>0&&--atual.rxt<=0){atual.rx=0;atual.rxt=0;lg(B,"🎒 O banco voltou a 3 vagas")}if(atual)atual.f.forEach(u=>u&&u.hp>0&&trg(B,u,B.t,"te"));chk(B);if(B.over)return;if(atual){const seen=new Set([...atual.dk,...atual.f,...atual.r].filter(Boolean));seen.forEach(u=>(u.chg||[]).forEach((ch,i)=>{if(ch&&ch.mode==="same"&&B.n>=ch.readyAt){u.chg[i]=null;lg(B,`⌛ A carga de ${u.c.n} expirou no fim do turno.`)}}))}const G=B.p.length>2,o0=B.t;if(G){let prox=-1;for(let passo=1;passo<=B.p.length;passo++){const j=(o0+passo)%B.p.length;if(B.p[j]&&B.p[j].life>0){prox=j;break}}if(prox<0)return fin(B,"vidas");B.t=prox}else B.t=1-B.t;if((G?B.t<=o0:B.t==B.st)&&++B.n>MAXT){B.n=MAXT;return fin(B,"tempo")}B.ev.push({k:"turn",s:B.t});stT(B,0);if(G&&!B.over&&(!cur_(B)||cur_(B).life<1))endT(B)}
@@ -5345,7 +5347,7 @@ function zr(){const B=BT;if(!B)return;const me=B.ai?0:B.v,A=B.p[me],E=B.p[1-me],
   pn=`<p class="zst">${s.n} · ações ${"●".repeat(B.ac)}${"○".repeat(Math.max(0,(CONFIG.acoes||2)-B.ac))}${B.n==1&&B.t==B.st?" · quem começa faz 1 ação":""}<span id="zlt"></span></p>`;
   if(SEL&&SEL.m=="a")pn+=`<p class="zst">Toque no inimigo que vai apanhar</p><button class="bt gh" data-z="cancel">Cancelar</button>`;
   else if(SEL&&SEL.m==="w")pn+=`<p class="zst">Toque na carta ativa que vai sair</p><button class="bt gh" data-z="cancel">Cancelar</button>`;
-  else if(SEL&&SEL.m==="s"&&SEL.q.length){const ab=SEL.u.ab[SEL.i],els=elSkillEls(ab,SEL.u);pn+=`<div class="cp-battle-skill-preview"><b>✦ ${ab.n}</b><div>${els.map(elChip).join(" ")}</div><p>Escolha ${SEL.q[0]==="e"?"o inimigo":"o aliado"}. Os selos nos alvos indicam a efetividade desta habilidade.</p></div><button class="bt gh" data-z="cancel">Cancelar</button>`}
+  else if(SEL&&SEL.m==="s"&&SEL.q.length){const ab=SEL.u.ab[SEL.i],els=elSkillEls(ab,SEL.u);pn+=`<div class="cp-battle-skill-preview"><b>✦ ${ab.n}</b><div>${els.map(elChip).join(" ")}</div><p>Escolha ${SEL.q[0]==="e"?"o inimigo":B.o.share?"o aliado (seu ou da sua dupla)":"o aliado"}. Os selos nos alvos indicam a efetividade desta habilidade.</p></div><button class="bt gh" data-z="cancel">Cancelar</button>`}
   else if(SEL&&SEL.m==="s"&&SEL.preview){const ab=SEL.u.ab[SEL.i],els=elSkillEls(ab,SEL.u),enTargets=ab.ef.some(e=>["e","E","r","w","x","T"].includes(e.a)),ch=SEL.u.chg&&SEL.u.chg[SEL.i],pending=!!(ab.chargeMode&&ch&&B.n<ch.readyAt),ready=!!(ab.chargeMode&&ch&&B.n>=ch.readyAt),loading=!!(ab.chargeMode&&!ch);const label=pending?`Carregando · ${Math.max(1,ch.readyAt-B.n)} turno(s)`:loading?`Carregar habilidade · 1 ação`:ab.chargeMode&&ready?`Usar habilidade carregada · 1 ação`:`Usar habilidade`;pn+=`<div class="cp-battle-skill-preview"><b>✦ ${ab.n}</b><div>${els.map(elChip).join(" ")}</div><p>${ab.chargeMode?(pending?`A carga ainda precisa de ${Math.max(1,ch.readyAt-B.n)} turno(s).`:loading?`Carregar consome uma ação. ${ab.chargeMode==="same"?"Depois você pode usar ainda neste turno, gastando outra ação.":`A habilidade ficará pronta após ${Math.max(1,+ab.chargeTurns||1)} turno(s).`}`:`Carga completa. Usar agora consome mais uma ação.`):(enTargets?"Os selos exibem a efetividade contra cada inimigo antes de confirmar.":"Esta habilidade não seleciona inimigos como alvo.")}</p></div><button class="bt cy${B.ac<1||pending?" off":""}" data-z="useSk"${B.ac<1||pending?" disabled":""}>${label}</button><button class="bt gh" data-z="cancel">Cancelar</button>`}
   else if(u&&!SEL.r)pn+=`<div class="cp-battle-element-legend"><span class="up">+ Vantagem</span><span class="down">− Fraqueza</span><span class="neutral">= Neutro</span></div>${u.ab.length>1?`<p class="zst" style="text-transform:none;letter-spacing:.03em">Escolha: atacar ou uma das ${u.ab.length} habilidades (cada uma tem sua recarga)</p>`:""}<div class="two"${u.ab.length>1?` style="grid-template-columns:1fr"`:""}><button class="bt${!u.u&&fo&&B.ac?"":" off"}" data-z="atk">${elEls(u).map(k=>EL[k]).join("")} Atacar</button>${u.ab.map((a,i)=>{const ch=u.chg&&u.chg[i],pending=!!(a.chargeMode&&ch&&B.n<ch.readyAt),ready=!!(a.chargeMode&&ch&&B.n>=ch.readyAt),needTwo=a.chargeMode==="same"&&!ch&&B.ac<2,lock=u.cd[i]||!B.ac||pending||needTwo;return `<button class="bt cy${lock?" off":""}" data-z="k${i}"${lock?" disabled":""}>${elSkillEls(a,u).map(k=>EL[k]).join("")} ✦ ${a.n}${pending?` · carregando ${Math.max(1,ch.readyAt-B.n)}`:needTwo?" · requer 2 ações":a.chargeMode&&ready?" · carregada":u.cd[i]?` (${u.cd[i]})`:""}</button>`}).join("")}</div><button class="bt gh" data-z="cancel">Cancelar</button>`;
   else if(u)pn+=(B.o&&B.o.r6&&!emp?`<button class="bt${B.ac?"":" off"}" data-z="swap">Trocar · 1 ação</button>`:`<button class="bt${emp&&B.ac?"":" off"}" data-z="place">Colocar em campo · 1 ação</button>`)+`<button class="bt gh" data-z="cancel">Cancelar</button>`;
@@ -5376,11 +5378,11 @@ function zc(a){const B=BT;if(!B)return;if(String(a).startsWith("rx:"))return;
  if(a=="atk"&&SEL&&!SEL.u.u){SEL.m="a";return zr()}
  if(a=="swap"&&SEL&&SEL.r&&!SEL.m){if(B.ac<1)return toast("Você não tem ações disponíveis.");SEL.m="w";return zr()}
  if(a=="place"&&SEL){aPlace(B,SEL.u);return zpost()}
-else if(a[0]==="k"&&SEL){const i=+a.slice(1),ab=SEL.u.ab[i];if(!ab||SEL.u.cd[i]||B.ac<1)return;const ch=SEL.u.chg&&SEL.u.chg[i],pending=!!(ab.chargeMode&&ch&&B.n<ch.readyAt),ready=!!(ab.chargeMode&&ch&&B.n>=ch.readyAt);SEL.m="s";SEL.i=i;SEL.g={};SEL.preview=1;SEL.q=(ab.chargeMode&&!ready)?[]:[...new Set(ab.ef.map(e=>e.a).filter(x=>x==="e"||x==="a"))].filter(x=>(x==="e"?f:s).f.filter(Boolean).length>1);SEL.chargePending=pending;return zr()}
+else if(a[0]==="k"&&SEL){const i=+a.slice(1),ab=SEL.u.ab[i];if(!ab||SEL.u.cd[i]||B.ac<1)return;const ch=SEL.u.chg&&SEL.u.chg[i],pending=!!(ab.chargeMode&&ch&&B.n<ch.readyAt),ready=!!(ab.chargeMode&&ch&&B.n>=ch.readyAt);SEL.m="s";SEL.i=i;SEL.g={};SEL.preview=1;SEL.q=(ab.chargeMode&&!ready)?[]:[...new Set(ab.ef.map(e=>e.a).filter(x=>x==="e"||x==="a"))].filter(x=>(x==="e"?f.f.filter(Boolean):al_(B)).length>1);SEL.chargePending=pending;return zr()}
  if(a[0]=="u"){const id=a.slice(2),own=[...s.f,...s.r].find(u=>u&&u.id==id),en=f.f.find(u=>u&&u.id==id);
   if(SEL&&SEL.m==="w"){if(own&&s.f.includes(own)){const v=SEL.u;SEL=null;if(aSwap(B,own,v))zpost();else zr()}return}
   if(SEL&&SEL.m=="a"){if(!en){toast("Toque numa carta INIMIGA para atacar (ou em Cancelar).");return}if(aAtk(B,SEL.u,en))zpost();else toast(tg_(B).includes(en)?"Não foi possível atacar agora.":"🛡 Esse alvo está protegido: ataque a carta que tem Provocar.");return}
-  if(SEL&&SEL.m==="s"){const k=SEL.q[0];if(k==="e"&&en)SEL.g.e=en;else if(k==="a"&&s.f.includes(own))SEL.g.a=own;else{toast(k==="e"?"Toque numa carta INIMIGA.":"Toque numa carta ALIADA em campo.");return}SEL.q.shift();return zr()}
+  if(SEL&&SEL.m==="s"){const k=SEL.q[0];if(k==="e"&&en)SEL.g.e=en;else if(k==="a"&&al_(B).some(u=>u.id==id))SEL.g.a=al_(B).find(u=>u.id==id);else{toast(k==="e"?"Toque numa carta INIMIGA.":"Toque numa carta ALIADA em campo.");return}SEL.q.shift();return zr()}
   if(own){if(SEL&&SEL.u==own&&!SEL.m)return yinf(own);SEL={u:own,r:s.r.includes(own)};zr()}else{const x=zfnd(B,id);x&&yinf(x)}}}
 function zend(){const B=BT;if(B.zq)return;B.zq=1;const d=B.ev.length?1300/zspd():0;if(d)zr();setTimeout(()=>{if(BT===B)zend2()},d)}
 const gifts=()=>Object.values(S.gp||{}).reduce((a,b)=>a+(+b||0),0);
@@ -6957,7 +6959,7 @@ async function claimSeason(){if(!U)return;const prev=previousSeasonId();if(S.sCl
 async function jogadores(){modal(`<p>Carregando…</p>`);let l=[];
  try{l=(await getDocs(collection(db,"perfis"))).docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.id!==U.uid&&p.n)}catch(e){modal(`<button class="bt gh" data-a="onl">‹ Online</button><p>Não consegui carregar os jogadores.</p>`);return warn("jogadores",e)}
  l.sort((a,b)=>(b.tp||0)-(a.tp||0));PL=l;const ni=TIN.filter(t=>t.s=="p"),no=TOUT.filter(t=>t.s=="p");
- modal(`<button class="bt gh" data-a="onl">‹ Online</button><button class="bt cy" data-a="chx">♟️ Xadrez de cartas (teste local)</button>`+(ni.length?`<h4>Trocas recebidas</h4>`+ni.map(t=>`<div class="cxpt"><span><b>${esc(t.dn)}</b> oferece <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b> (sua)</span><div><button class="bt cy" data-a="ac" data-v="${t.id}">Aceitar</button><button class="bt gh" data-a="no" data-v="${t.id}">Recusar</button></div></div>`).join(""):"")+(no.length?`<h4>Suas ofertas</h4>`+no.map(t=>`<div class="cxpt"><span>Para <b>${esc(t.pn)}</b>: <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b></span><div><button class="bt gh" data-a="ca" data-v="${t.id}">Cancelar</button></div></div>`).join(""):"")+`<h4>Jogadores (${l.length})</h4>`+(l.length?l.map((p,i)=>`<button class="cxpl" data-a="ver" data-v="${i}">${av(p.f,p.n)}<span><b>${esc(p.n)}</b><small>🏆 ${p.tp||0} · ${p.w||0}V ${p.l||0}D</small></span></button>`).join(""):`<p>Nenhum amigo entrou ainda.</p>`))}
+ modal(`<button class="bt gh" data-a="onl">‹ Online</button><button class="bt cy" data-a="chx">♟️ Xadrez de cartas</button>`+(ni.length?`<h4>Trocas recebidas</h4>`+ni.map(t=>`<div class="cxpt"><span><b>${esc(t.dn)}</b> oferece <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b> (sua)</span><div><button class="bt cy" data-a="ac" data-v="${t.id}">Aceitar</button><button class="bt gh" data-a="no" data-v="${t.id}">Recusar</button></div></div>`).join(""):"")+(no.length?`<h4>Suas ofertas</h4>`+no.map(t=>`<div class="cxpt"><span>Para <b>${esc(t.pn)}</b>: <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b></span><div><button class="bt gh" data-a="ca" data-v="${t.id}">Cancelar</button></div></div>`).join(""):"")+`<h4>Jogadores (${l.length})</h4>`+(l.length?l.map((p,i)=>`<button class="cxpl" data-a="ver" data-v="${i}">${av(p.f,p.n)}<span><b>${esc(p.n)}</b><small>🏆 ${p.tp||0} · ${p.w||0}V ${p.l||0}D</small></span></button>`).join(""):`<p>Nenhum amigo entrou ainda.</p>`))}
 function ver(i){CP=i;const p=PL[i];if(!p)return;modal(`<button class="bt gh" data-a="pj">‹ Jogadores</button><div class="cxpr"><span class="cxpav">${av(p.f,p.n)}</span><div><b>${esc(p.n)}</b><small>${p.nc||0}/${p.tot||0} cartas</small></div></div>${window.cpProfileMeta?window.cpProfileMeta(p.title,p.showcase):""}${window.cpWishlistMarkup?window.cpWishlistMarkup(p.wish||[],i):""}<div class="cxpg"><div><b>🏆 ${p.tp||0}</b>troféus</div><div><b>${p.w||0}</b>vitórias</div><div><b>${p.l||0}</b>derrotas</div><div><b>${p.ow||0}</b>duelos ganhos</div><div><b>${p.ol||0}</b>duelos perdidos</div></div><button class="bt cy" data-a="duel" data-v="${i}">⚔️ Duelo ao vivo</button><button class="bt gh" data-a="tr" data-v="${i}">🔁 Propor troca</button>`)}
 function fillQ(){const a=byId(g("tm").value),q=g("tq");q.innerHTML=TH.filter(c=>!a||okT(a,c)).map(c=>`<option value="${c.id}">${R[c.r][0]} · ${esc(c.n)} (${PL[CP].ex[c.id]} repetida${PL[CP].ex[c.id]>1?"s":""})</option>`).join("")||`<option value="">Nenhuma compatível</option>`}
 function trocarUI(i){CP=i;const p=PL[i],M=mine().sort((a,b)=>((p.wish||[]).includes(b.id)?1:0)-((p.wish||[]).includes(a.id)?1:0)),TH=Object.keys(p.ex||{}).map(byId).filter(Boolean).sort((a,b)=>b.r-a.r);const bk=`<button class="bt gh" data-a="ver" data-v="${i}">‹ Voltar</button>`;
@@ -7021,7 +7023,7 @@ function rply(c){const B=BT,L=window.LV;if(!B||!L||B.over)return;L.rm=1;L.lt=Dat
  if(k=="ab"){B.over=1;B.w=1-c.s;B.why="abandono";return zend()}
  let ok=true;
  if(k=="rx"){if(!L.rebuilding)cpShowDuelReaction(c.s,c.e);return true}
- if(k=="dr")ok=!!aDraw(B);else if(k=="pl")ok=!!aPlace(B,o(c.u));else if(k=="sw")ok=!!aSwap(B,o(c.u),o(c.v));else if(k=="at")ok=!!aAtk(B,o(c.u),e(c.target||c.x||c.t));else if(k=="sk")ok=!!aSk(B,o(c.u),c.i,{e:e(c.e),a:o(c.a)});else if(k=="en")endT(B);
+ if(k=="dr")ok=!!aDraw(B);else if(k=="pl")ok=!!aPlace(B,o(c.u));else if(k=="sw")ok=!!aSwap(B,o(c.u),o(c.v));else if(k=="at")ok=!!aAtk(B,o(c.u),e(c.target||c.x||c.t));else if(k=="sk")ok=!!aSk(B,o(c.u),c.i,{e:e(c.e),a:al_(B).find(u=>u.id==c.a)||o(c.a)});else if(k=="en")endT(B);
  if(!ok){console.warn("duelo: jogada não pôde ser reproduzida",c);L.desync=1;return false}
  zpost();return true}catch(x){console.warn("duelo",x);L.desync=1;return false}finally{L.rm=0}}
 function lvCm(d){const L=window.LV;if(!L||L.repairing||!d.cm||L.desync)return;d.cm.map(x=>{try{return JSON.parse(x)}catch(e){}}).filter(Boolean).sort((a,b)=>a.n-b.n).forEach(c=>{if(c.n==L.qn){L.q.push(c);L.qn++}});pump()}
@@ -7075,8 +7077,8 @@ function lvStart(id,d,me){let A=prs(d.da),C=prs(d.db);const m=d.mods||{};if(!A||
  if(m.r6){const A6=prs6(d.d6a),C6=prs6(d.d6b),inD=(x,D)=>x.every(y=>D.some(z=>z.c.id==y.c.id&&z.lv==y.lv)),lim=m.bud?(+d.lim>0?+d.lim:+m.orc||0):0; // revalida em cada celular
   if(!A6||!C6||(m.bud&&lim>0&&(custoDeck(A6)>lim||custoDeck(C6)>lim))){updateDoc(doc(db,"duelos",id),{s:"x"}).catch(()=>{});window.__r6w=null;return toast("Duelo inválido · as 6 cartas não conferem.")}
   A=A6;C=C6;ro={r6:1,bud:m.bud?1:0}}
- const prev={vidaMult:CONFIG.vidaMult,acoes:CONFIG.acoes,acaoIni:CONFIG.acaoIni,danoMult:CONFIG.danoMult};if(m.hp2)CONFIG.vidaMult=Math.max(.1,+m.vidaMult||((+CONFIG.vidaMult||1)*2));if(m.act3){CONFIG.acoes=3;CONFIG.acaoIni=3}window.LV={id,me,qn:0,q:[],d:0,rr:prng(+d.sd||1),lt:Date.now(),mods:m,series:d.series&&d.series.bestOf===3?d.series:null,seriesIntermission:false,aUid:d.a||"",bUid:d.b||"",prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();zgo({n:d.an,u:A},{n:d.bn,u:C},{m:"f",...ro});if(m.noSkills&&BT)BT.p.forEach(seat=>[...seat.dk,...seat.f,...seat.r].forEach(u=>{if(u){u.ab=[];u.ps=[];u.cd=[];u.chg=[]}}));zr()}
-function duelModText(m,s){m=m||{};const a=[];if(m.hp2)a.push("❤️ Vida das cartas ×2");if(m.act3)a.push("⚡ 3 ações por turno");if(m.capC)a.push("🛡️ Rank máximo C");if(m.doubleDamage)a.push("💥 Dano ×2");if(m.noSkills)a.push("🚫 Sem habilidades");if(m.r6)a.push(m.bud?"🎴 Batalha 2.0 · 6 cartas · com orçamento":"🎴 Batalha 2.0 · 6 cartas · sem orçamento");if(m.fastTurns)a.push("⏱ Turnos de 25 s");if(m.draft)a.push("🎴 Draft · 12 escolhas de 3");if(s&&s.bestOf===3)a.push("🏆 Melhor de 3");return a.length?a.join(" · "):"Sem modificadores"}
+ const prev={vidaMult:CONFIG.vidaMult,acoes:CONFIG.acoes,acaoIni:CONFIG.acaoIni,danoMult:CONFIG.danoMult};if(m.hp2)CONFIG.vidaMult=Math.max(.1,+m.vidaMult||((+CONFIG.vidaMult||1)*2));if(m.act3){CONFIG.acoes=3;CONFIG.acaoIni=3}window.LV={id,me,qn:0,q:[],d:0,rr:prng(+d.sd||1),sd:+d.sd||1,lt:Date.now(),mods:m,series:d.series&&d.series.bestOf===3?d.series:null,seriesIntermission:false,aUid:d.a||"",bUid:d.b||"",prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();zgo({n:d.an,u:A},{n:d.bn,u:C},{m:"f",...ro,...(m.simul?{simul:1}:{})});if(m.noSkills&&BT)BT.p.forEach(seat=>[...seat.dk,...seat.f,...seat.r].forEach(u=>{if(u){u.ab=[];u.ps=[];u.cd=[];u.chg=[]}}));zr()}
+function duelModText(m,s){m=m||{};const a=[];if(m.share)a.push("🤝 Dupla compartilha efeitos");if(m.simul)a.push("🔀 Turno simultâneo");if(m.hp2)a.push("❤️ Vida das cartas ×2");if(m.act3)a.push("⚡ 3 ações por turno");if(m.capC)a.push("🛡️ Rank máximo C");if(m.doubleDamage)a.push("💥 Dano ×2");if(m.noSkills)a.push("🚫 Sem habilidades");if(m.r6)a.push(m.bud?"🎴 Batalha 2.0 · 6 cartas · com orçamento":"🎴 Batalha 2.0 · 6 cartas · sem orçamento");if(m.fastTurns)a.push("⏱ Turnos de 25 s");if(m.draft)a.push("🎴 Draft · 12 escolhas de 3");if(s&&s.bestOf===3)a.push("🏆 Melhor de 3");return a.length?a.join(" · "):"Sem modificadores"}
 function duelDeck(m){let d=dkv();if(d.length<12)d=dkf();if(m&&m.capC){d=d.filter(c=>c.r<=3);const seen=new Set(d.map(c=>c.id));ALL.filter(c=>c.r<=3&&(S.inv[c.id]||0)>0&&!seen.has(c.id)).sort((a,b)=>b.r-a.r||lvl(b)-lvl(a)).forEach(c=>{if(d.length<12){d.push(c);seen.add(c.id)}})}if(d.length!==12)return"";return"DECK~"+d.slice(0,12).map(c=>c.id+":"+lvl(c)).join(",")}
 function restoreDuelConfig(L){if(!L||!L.prevConfig)return;CONFIG.vidaMult=L.prevConfig.vidaMult;CONFIG.acoes=L.prevConfig.acoes;CONFIG.acaoIni=L.prevConfig.acaoIni;CONFIG.danoMult=L.prevConfig.danoMult;L.prevConfig=null}
 /*LV1*/
@@ -7088,8 +7090,8 @@ function lvWatch(id){DW&&DW();DW=onSnapshot(doc(db,"duelos",id),sn=>{const d=sn.
 },e=>warn("duelo",e))}
 function cpDraftBuild(seed,lowRank=false,salt=0){return new Promise(resolve=>{const picked=[],used=new Set();let finished=false;const close=code=>{if(finished)return;finished=true;document.removeEventListener("click",onPick,true);const m=g("cpm");m&&m.remove();resolve(code)};const options=()=>{const list=ALL.filter(c=>cpCardCanDropFromPack(c)&&!used.has(c.id)&&(!lowRank||c.r<=3));let x=(Math.abs((+seed||1)+salt+picked.length*0x45d9f3b)>>>0)||1;const rnd=()=>{x=(x*16807)%2147483647;return x/2147483647};for(let i=list.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[list[i],list[j]]=[list[j],list[i]]}return list.slice(0,3)};const draw=()=>{if(picked.length>=12)return close("DECK~"+picked.map(c=>c.id+":0").join(","));const list=options();if(!list.length)return close("");modal(`<h4>🎴 Draft Primata · ${picked.length+1}/12</h4><p>Escolha <b>1 de ${list.length} carta(s)</b>. Elas ficam disponíveis para esta partida, mesmo que não estejam na sua coleção.</p><div class="cp-draft-progress"><i style="width:${picked.length/12*100}%"></i></div><div class="cp-draft-grid">${list.map(c=>`<button class="cp-draft-pick" data-cp-draft-pick="${safeName(c.id)}">${card(c)}<b>${R[c.r][0]} · ${safeName(c.n)}</b></button>`).join("")}</div><small class="mut">Cartas escolhidas: ${picked.length}/12 · nenhuma carta será consumida.</small><button type="button" class="bt gh" data-cp-draft-cancel="1">Cancelar Draft</button>`)};const onPick=e=>{if(e.target.closest("[data-cp-draft-cancel]"))return close("");const b=e.target.closest("[data-cp-draft-pick]");if(!b||finished)return;const c=byId(b.dataset.cpDraftPick);if(!c||used.has(c.id))return;used.add(c.id);picked.push(c);draw()};document.addEventListener("click",onPick,true);draw()})}
 async function desafiar(i){const p=PL[i];if(!p)return;if(window.LV||bt())return toast("Termine a batalha atual primeiro.");DPT=p;
- modal(`<h4>⚔️ Desafiar ${esc(p.n)}</h4><p>Regras especiais · valem para os dois jogadores</p><label class="yck"><input type="checkbox" id="dmhp"> ❤️ Vida das cartas ×2</label><label class="yck"><input type="checkbox" id="dmact"> ⚡ 3 ações por turno</label><label class="yck"><input type="checkbox" id="dmrank"> 🛡️ Somente cartas de Rank C ou inferior</label><label class="yck"><input type="checkbox" id="dmdouble"> 💥 Dano dobrado</label><label class="yck"><input type="checkbox" id="dmnoskill"> 🚫 Sem habilidades</label><label class="yck"><input type="checkbox" id="dmfast"> ⏱ Turnos curtos · 25 segundos</label><label class="yck"><input type="checkbox" id="dmdraft"> 🎴 Draft · escolha 1 de 3 cartas por rodada</label><label class="yck"><input type="checkbox" id="dmbo3"> 🏆 Melhor de 3 · vence quem ganhar 2 partidas</label><label class="yck">🎴 Batalha 2.0 (6 cartas) <select id="dmr6"><option value="0">Desligada</option><option value="1">Sem orçamento</option><option value="2">Com orçamento</option></select></label><p class="mut">Com o limite de Rank C, cada jogador precisa montar um deck de 12 cartas diferentes dentro desse limite. No melhor de 3, os dois jogadores precisam confirmar que estão prontos antes de cada revanche.</p><button class="bt cy" data-a="dstart">Enviar desafio</button><button class="bt gh" data-a="px">Cancelar</button>`)}
-async function enviarDesafio(){const p=DPT;if(!p)return;const bestOfThree=!!$("dmbo3")?.checked;const mods={hp2:!!$("dmhp")?.checked,act3:!!$("dmact")?.checked,capC:!!$("dmrank")?.checked,doubleDamage:!!$("dmdouble")?.checked,noSkills:!!$("dmnoskill")?.checked,fastTurns:!!$("dmfast")?.checked,draft:!!$("dmdraft")?.checked};const r6v=+($("dmr6")?.value||0);if(r6v){if(bestOfThree||mods.draft)return toast("Batalha 2.0 não combina com Melhor de 3 nem com Draft.");mods.r6=1;mods.bud=r6v==2?1:0}if(mods.hp2)mods.vidaMult=Math.max(.1,(+CONFIG.vidaMult||1)*2);const seed=(Math.random()*2147483646|0)+1;let da;if(mods.draft){toast("🎴 Monte seu deck de Draft escolhendo 1 de 3 cartas por rodada.");da=await cpDraftBuild(seed,mods.capC,0)}else da=duelDeck(mods);if(!da)return toast(mods.capC?"Você precisa de 12 cartas diferentes de Rank C ou inferior para este desafio.":"Não foi possível montar o deck de 12 cartas.");
+ modal(`<h4>⚔️ Desafiar ${esc(p.n)}</h4><p>Regras especiais · valem para os dois jogadores</p><label class="yck"><input type="checkbox" id="dmhp"> ❤️ Vida das cartas ×2</label><label class="yck"><input type="checkbox" id="dmact"> ⚡ 3 ações por turno</label><label class="yck"><input type="checkbox" id="dmrank"> 🛡️ Somente cartas de Rank C ou inferior</label><label class="yck"><input type="checkbox" id="dmdouble"> 💥 Dano dobrado</label><label class="yck"><input type="checkbox" id="dmnoskill"> 🚫 Sem habilidades</label><label class="yck"><input type="checkbox" id="dmfast"> ⏱ Turnos curtos · 25 segundos</label><label class="yck"><input type="checkbox" id="dmsimul"> 🔀 Turno simultâneo · todos jogam ao mesmo tempo</label><label class="yck"><input type="checkbox" id="dmdraft"> 🎴 Draft · escolha 1 de 3 cartas por rodada</label><label class="yck"><input type="checkbox" id="dmbo3"> 🏆 Melhor de 3 · vence quem ganhar 2 partidas</label><label class="yck">🎴 Batalha 2.0 (6 cartas) <select id="dmr6"><option value="0">Desligada</option><option value="1">Sem orçamento</option><option value="2">Com orçamento</option></select></label><p class="mut">Com o limite de Rank C, cada jogador precisa montar um deck de 12 cartas diferentes dentro desse limite. No melhor de 3, os dois jogadores precisam confirmar que estão prontos antes de cada revanche.</p><button class="bt cy" data-a="dstart">Enviar desafio</button><button class="bt gh" data-a="px">Cancelar</button>`)}
+async function enviarDesafio(){const p=DPT;if(!p)return;const bestOfThree=!!$("dmbo3")?.checked;const mods={hp2:!!$("dmhp")?.checked,act3:!!$("dmact")?.checked,capC:!!$("dmrank")?.checked,doubleDamage:!!$("dmdouble")?.checked,noSkills:!!$("dmnoskill")?.checked,fastTurns:!!$("dmfast")?.checked,draft:!!$("dmdraft")?.checked,simul:!!$("dmsimul")?.checked};const r6v=+($("dmr6")?.value||0);if(r6v){if(bestOfThree||mods.draft)return toast("Batalha 2.0 não combina com Melhor de 3 nem com Draft.");mods.r6=1;mods.bud=r6v==2?1:0}if(mods.hp2)mods.vidaMult=Math.max(.1,(+CONFIG.vidaMult||1)*2);const seed=(Math.random()*2147483646|0)+1;let da;if(mods.draft){toast("🎴 Monte seu deck de Draft escolhendo 1 de 3 cartas por rodada.");da=await cpDraftBuild(seed,mods.capC,0)}else da=duelDeck(mods);if(!da)return toast(mods.capC?"Você precisa de 12 cartas diferentes de Rank C ou inferior para este desafio.":"Não foi possível montar o deck de 12 cartas.");
  if(mods.r6&&mods.bud){const dd=prs(da);if(!dd)return toast("Não foi possível montar o deck de 12 cartas.");mods.orc=orcamentoAuto(dd)}const series=bestOfThree?{bestOf:3,scoreA:0,scoreB:0,round:1,ready:[],phase:"match",winner:null,finished:false}:null;
  const id=U.uid.slice(0,6)+Date.now().toString(36);try{await setDoc(doc(db,"duelos",id),{a:U.uid,an:ME.n,b:p.id,bn:p.n,da,mods,series,s:"w",sd:seed,t:Date.now(),cm:[]})}catch(e){return warn("duelo",e)}
  DPT=null;DID=id;modal(`<h4>⚔️ Duelo ao vivo</h4><p><span class="cpx-wait"><i></i>⚔️</span><b>Esperando ${esc(p.n)}…</b><br><small>Ele precisa estar com o jogo aberto.</small></p><p class="mut">${duelModText(mods,series)}</p><button class="bt gh" data-a="dx">Cancelar</button>`);lvWatch(id);setTimeout(()=>{DID==id&&!window.LV&&window.__r6w!==id&&cancelarD()},12e4)}
@@ -7137,7 +7139,7 @@ function cxWatchInv(){onSnapshot(query(collection(db,"duelos"),where("b","==",U.
 // ===== MESA EM GRUPO · duplas (2x2) e todos contra todos (3 ou 4) · um jogador em cada lado da mesa =====
 const MZM={d:["2x2 · duplas",4],f3:["Todos contra todos · 3",3],f4:["Todos contra todos · 4",4]};
 let MZW=null,MZH="",MZmode="d",MZsel=[],MZr6=0,MZP="";
-const MZX=[["hp2","❤️ Vida ×2"],["act3","⚡ 3 ações"],["doubleDamage","💥 Dano ×2"],["noSkills","🚫 Sem habilidades"],["fastTurns","⏱ Turnos de 25 s"]],MZmods={}; // regras extras das mesas em grupo (2x2 e todos contra todos), as mesmas do duelo 1x1
+const MZX=[["hp2","❤️ Vida ×2"],["act3","⚡ 3 ações"],["doubleDamage","💥 Dano ×2"],["noSkills","🚫 Sem habilidades"],["fastTurns","⏱ Turnos de 25 s"],["simul","🔀 Turno simultâneo"]],MZmods={};let MZshare=0; // regras extras das mesas em grupo (2x2 e todos contra todos), as mesmas do duelo 1x1
 const MZI={};
 function cpShowPendingFriendInvites(){
  if(window.LV||bt()||g("cpm"))return;
@@ -7156,12 +7158,12 @@ async function mzMenu(){modal(`<p>Carregando…</p>`);
  try{PL=(await getDocs(collection(db,"perfis"))).docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.id!==U.uid&&p.n)}catch(e){modal(`<button class="bt gh" data-a="onl">‹ Online</button><p>Não consegui carregar os jogadores.</p>`);return warn("jogadores",e)}
  mzDraw()}
 function mzDraw(){const n=MZM[MZmode][1]-1;
- modal(`<button class="bt gh" data-a="onl">‹ Online</button><h4>🎴 Batalha em grupo</h4><div class="mzm">${Object.keys(MZM).map(k=>`<button class="bt ${k==MZmode?"cy":"gh"}" data-a="mzm" data-v="${k}">${MZM[k][0]}</button>`).join("")}</div><button class="bt gh" data-a="mzb">🎴 Batalha 2.0 (6 cartas): ${["Desligada","Sem orçamento","Com orçamento"][MZr6]}</button><div class="mzx">${MZX.map(([k,t])=>`<button class="bt ${MZmods[k]?"cy":"gh"}" data-a="mzx" data-v="${k}">${t}</button>`).join("")}</div><small>${MZmode=="d"?"Escolha 3 amigos: o 1º é seu parceiro de time (fica do seu lado), os outros 2 são os adversários.":"Escolha "+n+" amigos para jogar contra."}</small>`+PL.map(p=>`<button class="cxpl" data-a="mzp" data-v="${p.id}">${av(p.f,p.n)}<span><b>${esc(p.n)}</b><small>${MZsel.includes(p.id)?"✅ nº "+(MZsel.indexOf(p.id)+1):"toque para chamar"}</small></span></button>`).join("")+`<button class="bt cy" data-a="mzc">Chamar ${MZsel.length}/${n}</button>`)}
+ modal(`<button class="bt gh" data-a="onl">‹ Online</button><h4>🎴 Batalha em grupo</h4><div class="mzm">${Object.keys(MZM).map(k=>`<button class="bt ${k==MZmode?"cy":"gh"}" data-a="mzm" data-v="${k}">${MZM[k][0]}</button>`).join("")}</div><button class="bt gh" data-a="mzb">🎴 Batalha 2.0 (6 cartas): ${["Desligada","Sem orçamento","Com orçamento"][MZr6]}</button>${MZmode=="d"?`<small><b>Buffs e debuffs na dupla</b></small><div class="mzm" style="grid-template-columns:1fr 1fr!important">${["Normal","🤝 Compartilhado"].map((t,k)=>`<button class="bt ${k==MZshare?"cy":"gh"}" data-a="mzs" data-v="${k}">${t}</button>`).join("")}</div><small>${MZshare?"Habilidades que afetam aliados também alcançam as cartas da sua dupla (buffs, curas, escudos e debuffs).":"Cada um só afeta as próprias cartas."}</small>`:""}<div class="mzx">${MZX.map(([k,t])=>`<button class="bt ${MZmods[k]?"cy":"gh"}" data-a="mzx" data-v="${k}">${t}</button>`).join("")}</div><small>${MZmode=="d"?"Escolha 3 amigos: o 1º é seu parceiro de time (fica do seu lado), os outros 2 são os adversários.":"Escolha "+n+" amigos para jogar contra."}</small>`+PL.map(p=>`<button class="cxpl" data-a="mzp" data-v="${p.id}">${av(p.f,p.n)}<span><b>${esc(p.n)}</b><small>${MZsel.includes(p.id)?"✅ nº "+(MZsel.indexOf(p.id)+1):"toque para chamar"}</small></span></button>`).join("")+`<button class="bt cy" data-a="mzc">Chamar ${MZsel.length}/${n}</button>`)}
 function mzAct(a,v){
  if(a=="mz")mzMenu();
  else if(a=="mzm"){MZmode=v;MZsel=MZsel.slice(0,MZM[v][1]-1);mzDraw()}
  else if(a=="mzp"){const i=MZsel.indexOf(v);if(i>=0)MZsel.splice(i,1);else if(MZsel.length<MZM[MZmode][1]-1)MZsel.push(v);mzDraw()}
- else if(a=="mzb"){MZr6=(MZr6+1)%3;mzDraw()}else if(a=="mzx"){MZmods[v]=MZmods[v]?0:1;mzDraw()}
+ else if(a=="mzs"){MZshare=+v?1:0;mzDraw()}else if(a=="mzb"){MZr6=(MZr6+1)%3;mzDraw()}else if(a=="mzx"){MZmods[v]=MZmods[v]?0:1;mzDraw()}
  else if(a=="mzc")mzCreate();
  else if(a=="mza")mzJoin(v);
  else if(a=="mzr")mzDeclineRoom(v)
@@ -7190,7 +7192,7 @@ async function mzLeaveRoom(id){
 async function mzCreate(){const N=MZM[MZmode][1],dk=stats().dk,nm=MZM[MZmode][0];
  if(MZsel.length!=N-1)return toast("Escolha "+(N-1)+" amigos.");if(!dk)return toast("Você precisa de 12 cartas para jogar em grupo.");if(window.LV||bt())return toast("Termine a batalha atual primeiro.");
  const id=U.uid.slice(0,6)+Date.now().toString(36);
- try{await setDoc(doc(db,"mesas",id),{h:U.uid,hn:ME.n,m:MZmode,r6:MZr6?1:0,bud:MZr6==2?1:0,orc:MZr6==2?orcamentoAuto(prs(dk)||[]):0,mods:Object.fromEntries(MZX.map(([k])=>[k,MZmods[k]?1:0])),inv:MZsel.slice(),pl:[U.uid],j:{[U.uid]:{n:ME.n,dk}},s:"w",t:Date.now(),cm:[]})}catch(e){return warn("mesa",e)}
+ try{await setDoc(doc(db,"mesas",id),{h:U.uid,hn:ME.n,m:MZmode,r6:MZr6?1:0,bud:MZr6==2?1:0,orc:MZr6==2?orcamentoAuto(prs(dk)||[]):0,mods:{...Object.fromEntries(MZX.map(([k])=>[k,MZmods[k]?1:0])),share:MZmode=="d"&&MZshare?1:0},inv:MZsel.slice(),pl:[U.uid],j:{[U.uid]:{n:ME.n,dk}},s:"w",t:Date.now(),cm:[]})}catch(e){return warn("mesa",e)}
  MZsel=[];mzWatch(id);modal(`<h4>🎴 ${nm}</h4><p><span class="cpx-wait"><i></i>🎴</span><b>Esperando os amigos…</b><br><small>Eles precisam estar com o jogo aberto.</small></p><button class="bt gh" data-a="mzn" data-v="${id}">Cancelar</button>`)}
 async function mzJoin(id){const invite=MZI[id],dk=stats().dk;if(!invite)return;if(!dk)return toast("Você precisa de 12 cartas para jogar em grupo.");if(window.LV||bt())return toast("Termine a batalha atual primeiro.");
  let mode="",joined=false;
@@ -7215,8 +7217,8 @@ function mzBegin(id,d){let sd=d.st.map(u=>({n:d.j[u]&&d.j[u].n||"?",u:prs(d.j[u]
   sd=sd.map((x,i)=>({...x,u:six[i]}));ro={r6:1,bud:d.bud?1:0}}
  const m=d.mods||{},prev={vidaMult:CONFIG.vidaMult,acoes:CONFIG.acoes,acaoIni:CONFIG.acaoIni,danoMult:CONFIG.danoMult};
  if(m.hp2)CONFIG.vidaMult=Math.max(.1,(+CONFIG.vidaMult||1)*2);if(m.act3){CONFIG.acoes=3;CONFIG.acaoIni=3}if(m.doubleDamage)CONFIG.danoMult=(+CONFIG.danoMult||1)*2;
- window.LV={id,me:d.st.indexOf(U.uid),qn:0,q:[],d:0,rr:prng(+d.sd||1),g:1,lt:Date.now(),mods:m,prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();
- zgo(sd,null,{m:"g",tm:d.m=="d"?[0,1,0,1]:sd.map((_,i)=>i),...ro});
+ window.LV={id,me:d.st.indexOf(U.uid),qn:0,q:[],d:0,rr:prng(+d.sd||1),sd:+d.sd||1,g:1,lt:Date.now(),mods:m,prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();
+ zgo(sd,null,{m:"g",tm:d.m=="d"?[0,1,0,1]:sd.map((_,i)=>i),...ro,...(m.simul?{simul:1}:{}),...(m.share&&d.m=="d"?{share:1}:{})});
  if(m.noSkills&&BT)BT.p.forEach(seat=>[...seat.dk,...seat.f,...seat.r].forEach(u=>{if(u){u.ab=[];u.ps=[];u.cd=[];u.chg=[]}}));zr()}
 window.mzLeave=()=>{MZW&&MZW();MZW=null;MZH="";MZP="";window.__mzc=null;if(window.LV&&window.LV.g)window.LV=null};
 /*LV2*/
@@ -7384,7 +7386,7 @@ function cpPresenceStop(){clearInterval(CP_PRES_TIMER);clearInterval(CP_PRES_VIE
 function cpRenderPlayers(){
  if(CP_PVIEW!=="list")return;cpPresenceViewStart();
  const ni=TIN.filter(t=>t.s=="p"),no=TOUT.filter(t=>t.s=="p");
- modal(`<button class="bt gh" data-a="onl">‹ Online</button>`+
+ modal(`<button class="bt gh" data-a="onl">‹ Online</button><button class="bt cy" data-a="chx">♟️ Xadrez de cartas</button>`+
  (ni.length?`<h4>Trocas recebidas</h4>`+ni.map(t=>`<div class="cxpt"><span><b>${esc(t.dn)}</b> oferece <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b> (sua)</span><div><button class="bt cy" data-a="ac" data-v="${t.id}">Aceitar</button><button class="bt gh" data-a="no" data-v="${t.id}">Recusar</button></div></div>`).join(""):"")+ 
  (no.length?`<h4>Suas ofertas</h4>`+no.map(t=>`<div class="cxpt"><span>Para <b>${esc(t.pn)}</b>: <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b></span><div><button class="bt gh" data-a="ca" data-v="${t.id}">Cancelar</button></div></div>`).join(""):"")+ 
  `<div class="cp-pl-head"><h4>Jogadores · ${PL.length}</h4></div>`+
@@ -8001,6 +8003,94 @@ sair=function(){if(!confirm("Sair da conta de "+ME.n+"?"))return;cpPresenceStop(
     if(e.target.closest&&e.target.closest('[data-z="close"]')&&RAID_UNSUB){try{RAID_UNSUB()}catch(x){}RAID_UNSUB=null;RAID_ACTIVE_ID="";RAID_STARTED_ID=""}
   },true);
 })();
+
+/*SIM-NET*/
+// ===== TURNO SIMULTÂNEO · ONLINE =====
+// Plano pendente: campo "simp.s<assento>" = {k:"semente:turno", ok, p} (fora de "cm"; a interface só lê o dos outros para saber quem está pronto).
+// Revelação: uma transação grava em "cm" a jogada {k:"rv", key, p:{assento:ações}} · só uma por turno. Desistência/remoção também entra por transação,
+// então a numeração "n" nunca colide. Reconexão e reconstrução usam apenas "cm".
+{
+const simOn=()=>{const B=bt();return B&&B.simul&&window.LV?B:null};
+const simT=L=>L.mods&&L.mods.fastTurns?25:TSEG();
+const simRef=L=>doc(db,L.g?"mesas":"duelos",L.id);
+const parse=cm=>(cm||[]).map(v=>{try{return JSON.parse(v)}catch(e){return null}}).filter(c=>c&&Number.isInteger(c.n));
+const ready=key=>{const L=window.LV,p=L&&L.simp||{};return Object.keys(p).filter(k=>p[k]&&p[k].k===key&&p[k].ok).map(k=>+k.slice(1))};
+function save(key,ok,q){const L=window.LV;if(!L)return;const seat=L.me,val={k:key,ok:ok?1:0,p:JSON.stringify(q)};
+ L.simp={...(L.simp||{}),["s"+seat]:val};
+ L.simChain=(L.simChain||Promise.resolve()).then(async()=>{
+  for(let n=0;n<3;n++){if(window.LV!==L)return;try{await updateDoc(simRef(L),{["simp.s"+seat]:val});return}catch(e){if(n==2){console.warn("salvar plano",e);toast("⚠️ Não consegui salvar seu plano. Verifique a conexão.")}else await new Promise(r=>setTimeout(r,400*(n+1)))}}
+ }).then(()=>{if(ok)maybeReveal()});}
+// acrescenta uma jogada ao histórico com o próximo número, direto do documento
+async function append(L,build){
+ await runTransaction(db,async tx=>{const ref=simRef(L),sn=await tx.get(ref);if(!sn.exists())return;const d=sn.data(),cm=parse(d.cm),next=cm.reduce((m,c)=>Math.max(m,c.n+1),0),c=build(d,cm,next);if(!c)return;tx.update(ref,{cm:arrayUnion(JSON.stringify({...c,by:L.me,n:next,ts:Date.now()}))})});
+ const sn=await getDoc(simRef(L));if(window.LV===L&&sn.data())lvCm(sn.data())}
+function cmd(c){const L=window.LV;if(!L)return;append(L,()=>c).catch(e=>{console.warn("jogada",e);toast("⚠️ Não consegui enviar. Verifique a conexão e tente de novo.")})}
+async function reveal(force){
+ const L=window.LV,B=simOn();if(!L||!B||B.over||L.revealing||L.repairing||L.desync||L.pb)return;
+ const key=cpSim.key(B),seats=cpSim.alive(B);L.revealing=1;
+ try{
+  await append(L,(d,cm,next)=>{
+   if(next!==L.qn||cm.some(c=>c.k==="rv"&&c.key===key))return null; // ainda não recebi tudo, ou o turno já foi revelado
+   const p={},miss=[];let all=true;
+   seats.forEach(i=>{const x=d.simp&&d.simp["s"+i],cur=x&&x.k===key;if(!cur||!x.ok)all=false;let q=[];if(cur)try{q=JSON.parse(x.p)||[]}catch(e){}p[i]=q;if(!(cur&&x.ok)&&!q.length)miss.push(i)});
+   return all||force?{k:"rv",key,p,miss}:null});
+ }catch(e){console.warn("revelar turno",e)}finally{L.revealing=0}}
+const rank=B=>Math.max(0,cpSim.alive(B).indexOf(B.v));
+function maybeReveal(){const L=window.LV,B=simOn();if(!L||!B||B.over)return;const key=cpSim.key(B),r=ready(key);
+ if(!cpSim.alive(B).every(i=>r.includes(i)))return;const wait=B.p[B.v].life<1?4000:rank(B)*900;
+ clearTimeout(L.revealTm);L.revealTm=setTimeout(()=>{if(window.LV===L&&bt()===B&&cpSim.key(B)===key)reveal(false)},wait)}
+function clock(){const L=window.LV,B=simOn(),e=g("zsimt");if(!L||!B||!e)return;const T=simT(L);if(!T){e.textContent="";return}
+ const left=Math.max(0,Math.min(T,Math.ceil(T-(Date.now()-(L.simStart||Date.now()))/1000)));e.textContent=" ⏱ "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");e.className="zlt"+(left<=10?" lo":"")}
+function tick(){
+ const L=window.LV,B=simOn();if(!L||!B||B.over||B.zq||L.repairing||L.desync)return;
+ clock();const now=Date.now(),key=cpSim.key(B),T=simT(L);
+ if(!document.hidden&&!L.pf&&!L.pb&&now-(L.simPoll||0)>5000){L.simPoll=now;L.pf=1;getDoc(simRef(L)).then(sn=>{const d=sn.data();if(d&&window.LV===L){lvCm(d);maybeReveal()}}).catch(()=>{}).finally(()=>{L.pf=0})}
+ if(!T||!L.simStart)return;
+ const over=(now-L.simStart)/1000-T,S=cpSim.state;if(over<0)return;
+ if(B.p[B.v].life>0&&!S.play&&!(S.ok&&S.key===key)&&L.autoKey!==key){L.autoKey=key;
+  const idle=!S.q.length&&(B.simMiss||{})[B.v]>=1;
+  if(idle){toast("⏱ Você ficou sem jogar duas vezes · a luta foi encerrada para você");cmd({k:"qt",s:B.v})}
+  else if(S.q.length){toast("⏱ Tempo esgotado · seu plano foi enviado");cpSim.confirm()}
+  else{toast("⏱ Tempo esgotado");save(key,0,[])}}
+ // folga para os planos chegarem; quem não respondeu joga o que já tinha salvo
+ if(over>=6+rank(B)*2&&now-(L.forceAt||0)>3000){L.forceAt=now;reveal(true)}}
+
+const rply0=rply;
+rply=function(c){const B=bt(),L=window.LV;if(!B||!B.simul)return rply0.apply(this,arguments);if(!L||B.over)return;
+ const live=!L.simFast&&!L.rebuilding&&!L.repairing,rm0=L.rm;if(!live)L.rm=1;L.lt=Date.now();lvSave();
+ try{
+  let frames=[];
+  if(c.k==="rv"){
+   if(c.key!==cpSim.key(B)){console.warn("turno simultâneo fora de sincronia",c.key,cpSim.key(B));L.desync=1;return false}
+   B.simMiss=B.simMiss||{};B.p.forEach((s,i)=>{B.simMiss[i]=(c.miss||[]).includes(i)?(B.simMiss[i]||0)+1:0});
+   cpSim.stop();frames=cpSim.resolve(B,c.p||{},{seed:L.sd,me:B.v,live});
+   const T=simT(L),anim=frames.reduce((a,f)=>a+f.ms,0);L.simStart=live?Date.now()+anim:Math.max(Date.now()-T*1000,Math.min(Date.now(),(c.ts||0)+anim))}
+  else if(c.k==="qt"){cpSim.stop();cpSim.quit(B,c.s)}
+  else if(c.k==="ab"){cpSim.stop();B.over=1;B.w=1-c.s;B.why="abandono"}
+  else return true;
+  const done=()=>{if(bt()!==B)return;if(B.over)zend();else{zr();maybeReveal()}};
+  if(live&&frames.length)cpSim.play(B,frames,done);else done();
+  return true
+ }catch(x){console.warn("turno simultâneo",x);L.desync=1;return false}finally{L.rm=rm0}};
+// mudanças que pedem redesenho: quem ficou pronto e os planos salvos do meu time
+const sig=(B,L)=>{const k=cpSim.key(B);return ready(k).join()+"|"+B.p.map((s,i)=>{const x=i!==B.v&&B.tm[i]===B.tm[B.v]&&L.simp&&L.simp["s"+i];return x&&x.k===k?x.p:""}).join("|")};
+const cm0=lvCm;
+lvCm=function(d){const L=window.LV,B=simOn();let changed=false;
+ if(L&&B&&d){const before=sig(B,L),mine=L.simp&&L.simp["s"+L.me];L.simp={...(d.simp||{})};if(mine&&mine.k===cpSim.key(B))L.simp["s"+L.me]=mine;changed=before!==sig(B,L)}
+ const r=cm0.apply(this,arguments);
+ if(L&&B&&window.LV===L&&!B.over&&!L.repairing){if(changed&&!cpSim.state.play)zr();maybeReveal()}
+ return r};
+// início, retomada e reconstrução: o plano é reaberto a partir do documento
+const begin=(base,self,args,d)=>{const old=window.LV;cpSim.reset();const r=base.apply(self,args);const L=window.LV,B=simOn();
+ if(L&&L!==old&&B){L.simp={...(d&&d.simp||{})};L.simStart=Date.now();cpSim.state.P=null;cpSim.state.key="";zr()}return r};
+const st0=lvStart;lvStart=function(id,d){return begin(st0,this,arguments,d)};
+const mz0=mzBegin;mzBegin=function(id,d){return begin(mz0,this,arguments,d)};
+const fast0=lvFast;lvFast=function(d){const L=window.LV;if(L)L.simFast=1;try{return fast0.apply(this,arguments)}finally{if(L){L.simFast=0;const B=simOn();
+ if(B){const c=parse(d&&d.cm).filter(x=>x.k==="rv").pop(),T=simT(L);if(c)L.simStart=Math.max(Date.now()-T*1000+10000,Math.min(Date.now(),c.ts||0));if(!B.over)zr()}}}};
+const tk0=lvTick;lvTick=function(){if(simOn())return tick();return tk0.apply(this,arguments)};
+document.addEventListener("visibilitychange",()=>{const L=window.LV,B=simOn();if(document.hidden||!L||!B)return;const T=simT(L);if(T)L.simStart=Math.max(L.simStart||0,Date.now()-T*1000+10000)});
+window.cpSimNet={save,ready,cmd,clock};
+}
 
 A.onAuthStateChanged(au,u=>u?start(u).catch(e=>{console.warn(e);login("Falha ao entrar: "+(e.code||e.message))}):login());
 })().catch(e=>{console.warn("Online indisponível · jogando offline",e);window.cpStarterGo&&window.cpStarterGo()});
@@ -9545,7 +9635,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!q("cp-el-guide")?.
  function cpHumanSeat(B){return B&&B.lv?B.v:B&&B.ai?0:B&&Number.isInteger(B.v)?B.v:0}
  function cpTrackUse(B,u){if(!B||!u||B.lv&&window.LV&&(window.LV.rm||window.LV.rebuilding)||B.t!==cpHumanSeat(B))return;const e=cpYearEntry();e.uses=e.uses||{};e.uses[u.c.id]=(e.uses[u.c.id]||0)+1;save()}
  function cpTrackResult(B){if(!B||B.cpYearLogged||B.w==null||B.lv&&window.LV&&(window.LV.rm||window.LV.rebuilding))return;B.cpYearLogged=1;const seat=cpHumanSeat(B),me=B.p&&B.p.length>2&&B.tm?B.tm[seat]:seat,e=cpYearEntry();e.played=(e.played||0)+1;if(B.w<0){save();return}if(B.w===me){e.wins=(e.wins||0)+1;e.streak=(e.streak||0)+1;e.bestStreak=Math.max(e.bestStreak||0,e.streak)}else{e.losses=(e.losses||0)+1;e.streak=0}save()}
- const cpInstallTrackers=()=>{const baseAtk=window.aAtk;if(typeof baseAtk==="function"&&!baseAtk.__cpYearWrapped){const wrapped=function(B,u,t){const r=baseAtk.apply(this,arguments);if(r)cpTrackUse(B,u);return r};wrapped.__cpYearWrapped=1;window.aAtk=wrapped}const baseSkill=window.aSk;if(typeof baseSkill==="function"&&!baseSkill.__cpYearWrapped){const wrapped=function(B,u,i,g){const before=u&&u.chg&&u.chg[i],r=baseSkill.apply(this,arguments);if(r&&u&&u.chg&&u.chg[i]!==before&&u.chg[i]){/* carregar não conta como uso */}else if(r&&u)cpTrackUse(B,u);return r};wrapped.__cpYearWrapped=1;window.aSk=wrapped}const wrapResult=name=>{const base=window[name];if(typeof base!=="function"||base.__cpYearWrapped)return;const wrapped=function(){const B=typeof BT!=="undefined"?BT:null;if(B)cpTrackResult(B);return base.apply(this,arguments)};wrapped.__cpYearWrapped=1;window[name]=wrapped};["zend2","zendI","zendG"].forEach(wrapResult)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cpInstallTrackers,{once:true});else cpInstallTrackers();
+ window.cpTrackUse=cpTrackUse;const cpInstallTrackers=()=>{const baseAtk=window.aAtk;if(typeof baseAtk==="function"&&!baseAtk.__cpYearWrapped){const wrapped=function(B,u,t){const r=baseAtk.apply(this,arguments);if(r)cpTrackUse(B,u);return r};wrapped.__cpYearWrapped=1;window.aAtk=wrapped}const baseSkill=window.aSk;if(typeof baseSkill==="function"&&!baseSkill.__cpYearWrapped){const wrapped=function(B,u,i,g){const before=u&&u.chg&&u.chg[i],r=baseSkill.apply(this,arguments);if(r&&u&&u.chg&&u.chg[i]!==before&&u.chg[i]){/* carregar não conta como uso */}else if(r&&u)cpTrackUse(B,u);return r};wrapped.__cpYearWrapped=1;window.aSk=wrapped}const wrapResult=name=>{const base=window[name];if(typeof base!=="function"||base.__cpYearWrapped)return;const wrapped=function(){const B=typeof BT!=="undefined"?BT:null;if(B)cpTrackResult(B);return base.apply(this,arguments)};wrapped.__cpYearWrapped=1;window[name]=wrapped};["zend2","zendI","zendG"].forEach(wrapResult)};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",cpInstallTrackers,{once:true});else cpInstallTrackers();
  window.cpOpenYearRetrospective=function(chooseYear){if(typeof window.cpModal!=="function")return toast("A interface online ainda está inicializando. Abra novamente em instantes.");const current=String(new Date().getFullYear()),years=Array.from(new Set([current,...Object.keys(S.cpYears||{})])).sort((a,b)=>+b-+a),y=String(chooseYear||((S.cpYears||{})[current]?current:years[0]||current)),e=(S.cpYears||{})[y]||{uses:{},wins:0,losses:0,bestStreak:0,played:0},best=Object.entries(e.uses||{}).sort((a,b)=>b[1]-a[1])[0],c=best&&byId(best[0]),name=c?c.n:"Ainda sem destaque",opts=years.map(v=>`<option value="${v}"${v===y?" selected":""}>${v}${v===current?" · parcial":""}</option>`).join("");window.cpModal(`<h4>📊 Retrospectiva Primata · ${y}</h4><label class="mut" style="display:block;margin:8px 0">Ano <select id="cpYearSelect">${opts}</select></label><p class="mut">${y===current?"Resumo parcial do ano atual.":"Resumo anual salvo neste perfil/dispositivo."}</p><div class="cp-year-grid"><div><b>${e.played||0}</b><small>Batalhas</small></div><div><b>${e.wins||0}</b><small>Vitórias</small></div><div><b>${e.bestStreak||0}</b><small>Maior sequência</small></div></div><div class="cvb"><small class="mut">🃏 Carta mais usada</small><h3 style="margin:5px 0">${cpSafe(name)}</h3><p>${best?`${best[1]} ações registradas`:`Jogue batalhas para começar a construir sua retrospectiva.`}</p><p class="mut">Sequência atual: ${e.streak||0} · Derrotas: ${e.losses||0}</p></div><button class="bt gh" data-a="px">Fechar</button>`)};document.addEventListener("change",e=>{if(e.target&&e.target.id==="cpYearSelect")window.cpOpenYearRetrospective(e.target.value)});
  // Reação visual do duelo: aparece perto do lado de quem enviou e desaparece sem alterar o estado da partida.
  
@@ -14018,6 +14108,257 @@ function onClick(e){
  if(z==="promo"){G.res&&G.res(v);G.res=null;return}
  if(z==="no"){G.res&&G.res(false);G.res=null;return}}
 
+})();
+</script>
+<script id="cp-simul">
+/* TURNO SIMULTÂNEO (mods.simul) · todos planejam ao mesmo tempo; o turno resolve por fatias, igual em todos os aparelhos.
+ * Aqui: regras (resolução determinística), prévia do plano, painel e animação. A rede (plano pendente, revelação, relógio) fica no bloco online (cpSimNet).
+ * Precisa ficar DEPOIS de todos os scripts que reatribuem zr / zc / nb. */
+const SIMUL_VER_PARCEIRO=true; // no 2x2 a dupla vê, ao vivo, o plano um do outro durante o planejamento (os adversários não veem)
+(()=>{
+const S_={q:[],key:"",ok:0,P:null,stamp:"",play:null,panel:null,resumo:[]};
+const esc=s=>String(s??"").replace(/[&<>"']/g,k=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[k]));
+const hash=(...a)=>{let h=2166136261;const s=a.join("|");for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0};
+const rng=a=>()=>{let t=a+=1831565813;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+// roda fn com sorteio próprio (não depende da ordem em que outras coisas sortearam)
+const seeded=(seed,fn)=>{const R=Math.random;Math.random=rng(seed);try{return fn()}finally{Math.random=R}};
+const alive=B=>B.p.map((s,i)=>i).filter(i=>B.p[i].life>0);
+const cu=u=>u&&{...u,cd:u.cd.slice(),chg:(u.chg||[]).map(x=>x?{...x}:x),bf:u.bf.map(b=>({...b}))};
+const cloneB=B=>({...B,p:B.p.map(s=>({...s,f:s.f.map(cu),r:s.r.map(cu),dk:s.dk.map(cu),gy:s.gy?s.gy.map(cu):s.gy,syn:s.syn?s.syn.slice():s.syn})),log:B.log.slice(),ev:[],hit:(B.hit||[]).slice(),kl:B.kl.slice()});
+const findU=(B,id)=>{for(const s of B.p){const u=[...s.f,...s.r,...s.dk,...(s.gy||[])].find(x=>x&&x.id===id);if(u)return u}return null};
+const nameU=(B,id)=>{const u=findU(B,id);return u?u.c.n:"carta"};
+
+/* ---------- mortes e fim de jogo (aplicados juntos no fim da fatia) ---------- */
+function hold(B){B.hold=1;B.defer=1;B.pend=[];B.lsq=[];B.dp=0}
+function settle(B){
+ let guard=0;
+ while((B.pend.length||B.lsq.length)&&guard++<30){
+  B.lsq.splice(0).forEach(({src,v})=>{if(!(src.hp>0))return;const h=Math.min(src.mx-src.hp,v),i=sdx(B,src);if(h<=0)return;src.hp+=h;lg(B,`🧛 ${src.c.n} roubou ${h} vida`);B.ev.push({k:"heal",id:src.id,v:h,r:src.c.r});if(i>=0)trg(B,src,i,"he")});
+  const batch=B.pend.splice(0).map(x=>({...x,i:sdx(B,x.t),j:x.src?sdx(B,x.src):-1})).filter(x=>x.i>=0);
+  batch.forEach(({t,i,j})=>{const seat=B.p[i];seat.f[seat.f.indexOf(t)]=null;gy(seat,t);seat.life=Math.max(0,seat.life-1);B.ev.push({k:"life",s:i,n:seat.life});const kk=B.p.length>2?j:1-i;if(kk>=0)B.kl[kk]++;lg(B,`💥 ${t.c.n} caiu · ${seat.n} perde 1 vida`)});
+  batch.forEach(({t,i,src})=>{B.t=i;trg(B,t,i,"mo");trgTeam(B,i,"am",t);if(src&&src.hp>0){const j=sdx(B,src);j>=0&&trg(B,src,j,"ki")}});
+ }
+}
+// vence o único time que sobrar; se todos os que restavam caírem na mesma fatia, é empate
+function check(B){if(B.over)return 1;const times=[...new Set(alive(B).map(i=>B.tm[i]))];if(times.length>1)return 0;B.over=1;B.w=times.length?times[0]:-1;B.why="vidas";if(!times.length)lg(B,"🤝 Todos caíram na mesma fatia · empate");return 1}
+function release(B){settle(B);B.hold=0;B.defer=0;if(!check(B))chk(B)}
+
+/* ---------- ações ---------- */
+// alvo efetivo de um bloco de habilidade (mesma regra de preenchimento do motor)
+const efA=e=>{const X=e&&FX[e.t];if(!X||X.own)return"";let a=e.a;if(!a||!Object.prototype.hasOwnProperty.call(TG,a))a=X.defaultTarget||(["d","dp","dh","dv","mh","ex","po","bl","st","cu","dz","di","sp","ca"].includes(e.t)?"e":"s");if(X.tgs&&!X.tgs.includes(a))a=X.defaultTarget||"e";return a};
+const damaging=(u,i)=>{const ab=u&&u.ab&&u.ab[i];return!!(ab&&ab.ef.some(e=>FX[e.t]&&FX[e.t].v==="d"))};
+function describe(B,seat,a){const n=id=>nameU(B,id);
+ if(a.k==="dr")return"comprou uma carta";
+ if(a.k==="pl")return`colocou ${n(a.u)} em campo`;
+ if(a.k==="sw")return`trocou ${n(a.u)} por ${n(a.v)}`;
+ if(a.k==="at")return`atacou ${n(a.t)} (${B.p[a.ts]?B.p[a.ts].n:"?"}) com ${n(a.u)}`;
+ if(a.k==="sk"){const u=findU(B,a.u),ab=u&&u.ab&&u.ab[a.i],t=a.e||a.a;return`${n(a.u)} usou ${ab?ab.n:"habilidade"}${t&&t!==a.u?` em ${n(t)}${a.a&&a.as!=null&&a.as!==seat?" (dupla)":""}`:""}`}
+ return"agiu"}
+const onSlot=(B,seat,slot,id)=>{const s=B.p[seat],u=s&&s.f[slot];return u&&u.id===id?u:null};
+// devolve "" se a ação aconteceu, ou o motivo da falha
+function structural(B,seat,a){
+ const s=B.p[seat],own=id=>[...s.f,...s.r].find(u=>u&&u.id===id);B.t=seat;
+ if(a.k==="dr")return aDraw(B)?"":"não foi possível comprar";
+ const u=own(a.u);if(!u)return"a carta não está mais disponível";
+ if(a.k==="pl")return aPlace(B,u)?"":s.f.includes(null)?"não foi possível colocar":"sem vaga em campo";
+ const v=own(a.v);return v&&aSwap(B,u,v)?"":"a troca não é mais possível"}
+function skill(B,seat,a){
+ const s=B.p[seat],u=s.f.find(x=>x&&x.id===a.u);B.t=seat;if(!u)return"a carta saiu de campo";
+ const g={};
+ if(a.e){const t=onSlot(B,a.es,a.ek,a.e);if(!t||B.p[a.es].life<1)return"o alvo caiu ou mudou de lugar";g.e=t}
+ if(a.a){const j=a.as==null?seat:a.as,t=onSlot(B,j,a.ak,a.a);if(!t||!al_(B).includes(t))return"o aliado escolhido caiu ou mudou de lugar";g.a=t}
+ const ab=u.ab&&u.ab[a.i];if(!ab)return"habilidade indisponível";
+ // sem inimigo nenhum no início do plano: não deixa o efeito "escolher" um alvo que o jogador não viu
+ if(!a.e&&ab.ef.some(e=>efA(e)==="e")&&!(u.chg&&!u.chg[a.i]&&ab.chargeMode))return"não havia alvo";
+ return aSk(B,u,a.i,g)?"":"habilidade em recarga ou bloqueada"}
+function attackCheck(B,seat,a){
+ const s=B.p[seat],u=s.f.find(x=>x&&x.id===a.u);B.t=seat;
+ if(!u)return{why:"a carta saiu de campo"};if(u.u)return{why:`${u.c.n} não pode atacar agora`};if(B.ac<1)return{why:"sem ações"};
+ const t=onSlot(B,a.ts,a.tk,a.t);if(!t||B.p[a.ts].life<1||B.tm[a.ts]===B.tm[seat])return{why:"o alvo caiu ou mudou de lugar"};
+ if(!tg_(B).includes(t))return{why:"o alvo está protegido por Provocar"};
+ const els=elEls(u),r=elCalc(els,elEls(t));return{u,t,els,r,d:dm(u,t,1,els)}}
+function attackApply(B,seat,x){const{u,t,els,r,d}=x;B.t=seat;u.u=1;B.hit=[t.id];
+ lg(B,`⚔ ${u.c.n} atacou ${t.c.n}: −${d}${r.multiplicador!==1?` · ×${String(r.multiplicador).replace(".",",")}`:""}`);
+ B.ev.push({k:"atk",a:u.id,t:t.id,s:seat,r:u.c.r,el:r.elemento,el2:els[1]||"",mult:r.multiplicador,state:r.estado});
+ hurt(B,t,d,u,{atacante:els,elemento:r.elemento,multiplicador:r.multiplicador,estado:r.estado});u.hp>0&&trg(B,u,seat,"at")}
+
+/* ---------- resolução do turno ---------- */
+// plans: {assento:[ações]} · opt: {seed, me, live} · devolve os quadros da animação (vazio quando só reconstrói o estado)
+function resolve(B,plans,opt){
+ const frames=[],resumo=[],{seed,me,live}=opt,turno=B.n,L=window.LV;
+ const quiet={hit:typeof SND!=="undefined"&&SND.hit,sk:window.cpxSkill,sh:window.cpxShake};
+ let fxSkill=null;
+ const snap=(title,sub,ms,actor)=>{const ev=B.ev.splice(0);if(!live)return;const v=cloneB(B);v.ev=ev;v.lv=0;v.over=0;v.hold=0;v.defer=0;if(actor!=null)v.t=actor;frames.push({view:v,title,sub,ms,skill:fxSkill});fxSkill=null};
+ if(L)L.d=(L.d||0)+1; // as funções do motor abaixo não enviam jogadas nem usam o sorteio do duelo
+ try{
+  if(typeof SND!=="undefined")SND.hit=()=>{};
+  window.cpxShake=()=>{};window.cpxSkill=(c,ab,u)=>{fxSkill=[c,ab,u]};
+  B.ev.length=0;snap(`Turno ${turno} revelado!`,"Veja o que cada um fez",900);
+  const ac={},groups={};
+  B.p.forEach((s,i)=>{ac[i]=CONFIG.acoes||2;const g=[];let dr=[];(s.life>0&&Array.isArray(plans[i])?plans[i]:[]).slice(0,60).forEach(a=>{if(!a)return;if(a.k==="dr")dr.push(a);else{g.push({dr,a});dr=[]}});if(dr.length)g.push({dr,a:null});groups[i]=g});
+  const K=Math.max(0,...Object.values(groups).map(g=>g.length));
+  for(let k=0;k<K&&!B.over;k++){
+   const order=alive(B).sort((a,b)=>hash(seed,turno,k,a)-hash(seed,turno,k,b)||a-b),slice=`Fatia ${k+1}`;
+   const items=order.map(i=>({i,g:groups[i][k]})).filter(x=>x.g);if(!items.length)continue;
+   hold(B);
+   const run=(i,a,phase,fn)=>{const desc=describe(B,i,a),who=B.p[i].n,usado=findU(B,a.u);B.ac=ac[i];
+    const why=seeded(hash(seed,turno,k,phase,i,a.k,a.u||"",resumo.length),fn);ac[i]=B.ac;
+    if(why){lg(B,`❌ ${who}: falhou · ${why}`);resumo.push(`${slice} · ${who}: ❌ ${desc} — falhou: ${why}`);snap(`${who}: ação falhou`,`${desc} · ${why}`,1100,i)}
+    else{resumo.push(`${slice} · ${who}: ${desc}`);snap(who,desc,a.k==="at"?1250:a.k==="sk"?1400:a.k==="dr"?650:950,i);
+     if(live&&i===me)try{if(a.k==="at"&&usado&&typeof window.cpTrackUse==="function")window.cpTrackUse(B,usado);if(a.k==="sk"){bump(usado&&usado.chg&&usado.chg[a.i]?"charge":"abil")}}catch(e){}}};
+   // 1) comprar, colocar, trocar
+   items.forEach(({i,g})=>{g.dr.forEach(a=>run(i,a,1,()=>structural(B,i,a)));const a=g.a;if(a&&(a.k==="pl"||a.k==="sw"))run(i,a,1,()=>B.ac<1?"sem ações":structural(B,i,a))});
+   // 2) habilidades: primeiro as de suporte (cura, escudo, buffs), depois as que causam dano
+   const sk=items.filter(x=>x.g.a&&x.g.a.k==="sk").map(x=>({...x,dmg:damaging(findU(B,x.g.a.u),x.g.a.i)?1:0})).sort((a,b)=>a.dmg-b.dmg);
+   sk.forEach(({i,g})=>run(i,g.a,2,()=>B.ac<1?"sem ações":skill(B,i,g.a)));
+   // 3) ataques: todos calculados sobre o mesmo estado e só depois aplicados
+   const at=items.filter(x=>x.g.a&&x.g.a.k==="at");
+   at.map(({i,g})=>{B.ac=ac[i];let x=attackCheck(B,i,g.a);return{i,a:g.a,x}})
+    .forEach(({i,a,x})=>run(i,a,3,()=>{if(x.why)return x.why;B.ac--;attackApply(B,i,x);return""}));
+   const antes=B.log.length?B.log[B.log.length-1]:"";
+   seeded(hash(seed,turno,k,"fim"),()=>release(B));
+   if(B.ev.length){const novos=B.log.slice(B.log.lastIndexOf(antes)+1).filter(t=>/💥|🤝|🔥/.test(t));snap(`${slice} · resultado`,novos.join(" · ")||"Efeitos aplicados",novos.length?1300:700)}
+  }
+  // fim do turno: efeitos de fim e de início de turno de todos, também ao mesmo tempo
+  if(!B.over){
+   hold(B);
+   seeded(hash(seed,turno,"te"),()=>alive(B).forEach(i=>{const s=B.p[i];B.t=i;if(s.rxt>0&&--s.rxt<=0){s.rx=0;s.rxt=0;lg(B,`🎒 O banco de ${s.n} voltou a 3 vagas`)}s.f.forEach(u=>u&&u.hp>0&&trg(B,u,i,"te"))}));
+   seeded(hash(seed,turno,"te2"),()=>release(B));
+   alive(B).forEach(i=>{const s=B.p[i];[...s.dk,...s.f,...s.r].filter(Boolean).forEach(u=>(u.chg||[]).forEach((ch,j)=>{if(ch&&ch.mode==="same"&&B.n>=ch.readyAt){u.chg[j]=null;lg(B,`⌛ A carga de ${u.c.n} expirou no fim do turno.`)}}))});
+   if(!B.over){
+    if(++B.n>MAXT){B.n=MAXT;fin(B,"tempo")}
+    else{hold(B);seeded(hash(seed,turno,"ti"),()=>{alive(B).forEach(i=>{B.t=i;stT(B,0)});release(B)})}
+   }
+   if(B.ev.length)snap("Fim do turno",B.log.slice(-2).join(" · "),900);
+  }
+ }finally{
+  B.hold=0;B.defer=0;B.t=0;B.ac=CONFIG.acoes||2;B.hit=[];B.ev.length=0;
+  if(L)L.d--;
+  if(typeof SND!=="undefined")SND.hit=quiet.hit;window.cpxSkill=quiet.sk;window.cpxShake=quiet.sh;
+ }
+ S_.resumo=resumo;S_.q=[];S_.ok=0;S_.P=null;SEL=null;
+ return frames}
+function quit(B,s){const x=B.p[s];if(!x||x.life<1||B.over)return;x.life=0;lg(B,`🚪 ${x.n} saiu da mesa`);B.ev.length=0;if(check(B))B.why="desistiu";S_.P=null}
+
+/* ---------- início: sem escudo de abertura e todos começam o turno juntos ---------- */
+{const nb0=nb;nb=function(a,b,o){const B=nb0.apply(this,arguments);if(o&&o.simul){B.simul=1;const st=B.st;hold(B);B.p.forEach((s,i)=>{if(i!==st){B.t=i;stT(B,1)}});release(B);B.t=0;B.st=0;B.ac=CONFIG.acoes||2}return B}}
+{const e0=endT;endT=function(B){if(B&&B.simul)return;return e0.apply(this,arguments)}}
+
+/* ---------- plano local (prévia) ---------- */
+const keyOf=B=>`${window.LV&&window.LV.sd||0}:${B.n}`;
+// aplica uma ação planejada só na prévia (sem dano nem efeitos): devolve false se não for possível
+function prevApply(P,a){
+ const me=P.v,s=P.p[me],own=id=>[...s.f,...s.r].find(u=>u&&u.id===id);
+ if(a.k==="dr"){if(s.r.length>=3+(s.rx||0)||!s.dk.length)return false;const x=s.dk.shift();s.r.push(x);P.ev.push({k:"draw",s:me,id:x.id,r:x.c.r,el:elEls(x)[0]});applyTribeSynergy(P);return true}
+ const u=own(a.u);if(!u||P.ac<1)return false;
+ if(a.k==="pl"){const i=s.f.indexOf(null);if(i<0||!s.r.includes(u))return false;s.r.splice(s.r.indexOf(u),1);s.f[i]=u;P.ev.push({k:"place",s:me,id:u.id,r:u.c.r,el:elEls(u)[0]})}
+ else if(a.k==="sw"){const v=own(a.v),i=s.f.indexOf(u),j=s.r.indexOf(v);if(!v||i<0||j<0)return false;s.f[i]=v;s.r[j]=u;P.ev.push({k:"place",s:me,id:v.id,r:v.c.r,el:elEls(v)[0]})}
+ else if(a.k==="at"){if(!s.f.includes(u)||u.u)return false;u.u=1}
+ else if(a.k==="sk"){const ab=u.ab&&u.ab[a.i];if(!ab||u.cd[a.i]>0||!s.f.includes(u))return false;u.chg=u.chg||u.ab.map(()=>null);const mode=ab.chargeMode||"",ch=u.chg[a.i],ready=!!(ch&&P.n>=ch.readyAt);
+  if(mode==="same"&&!ch&&P.ac<2)return false;
+  if(mode&&!ready){if(ch)return false;u.chg[a.i]={readyAt:P.n+(mode==="same"?0:Math.max(1,Math.min(6,Math.floor(+ab.chargeTurns||1)))),mode,startedAt:P.n}}
+  else{u.cd[a.i]=ab.rc;u.chg[a.i]=null;ab.ef.forEach(e=>{if(e.t==="ac"&&!e.co&&!(e.ch<100))P.ac+=+e.v||1})}}
+ else return false;
+ P.ac--;applyTribeSynergy(P);return true}
+// plano salvo da minha dupla neste turno (só existe em times de 2)
+function mate(B){if(!SIMUL_VER_PARCEIRO||B.p.length<3)return null;const j=B.p.findIndex((s,i)=>i!==B.v&&B.tm[i]===B.tm[B.v]&&s.life>0);if(j<0)return null;
+ const x=window.LV&&window.LV.simp&&window.LV.simp["s"+j];let q=[],ok=0;if(x&&x.k===keyOf(B)){try{q=JSON.parse(x.p)||[]}catch(e){}ok=x.ok?1:0}return{j,q,ok}}
+// mostra no tabuleiro o que a dupla já montou (comprar, colocar, trocar, quem vai atacar) sem mexer no meu lado nem na minha seleção
+function mateApply(P,B){const m=mate(B);if(!m)return;const sig=m.j+JSON.stringify(m.q);if(P.mate===sig)return;P.mate=sig;
+ const s=P.p[m.j]=cloneB(B).p[m.j],own=id=>[...s.f,...s.r].find(u=>u&&u.id===id);
+ m.q.forEach(a=>{if(a.k==="dr"){if(s.r.length<3+(s.rx||0)&&s.dk.length)s.r.push(s.dk.shift());return}const u=own(a.u);if(!u)return;
+  if(a.k==="pl"){const i=s.f.indexOf(null);if(i>=0&&s.r.includes(u)){s.r.splice(s.r.indexOf(u),1);s.f[i]=u}}
+  else if(a.k==="sw"){const v=own(a.v),i=s.f.indexOf(u),k=s.r.indexOf(v);if(v&&i>=0&&k>=0){s.f[i]=v;s.r[k]=u}}
+  else if(a.k==="at")u.u=1});
+ applyTribeSynergy(P)}
+function preview(B){
+ const key=keyOf(B);
+ if(S_.key!==key){S_.key=key;S_.q=[];S_.ok=0;S_.P=null;SEL=null;
+  const mine=window.LV&&window.LV.simp&&window.LV.simp["s"+B.v]; // retomada: recupera só o MEU plano salvo deste turno
+  if(mine&&mine.k===key){try{S_.q=JSON.parse(mine.p)||[]}catch(e){}S_.ok=mine.ok?1:0}}
+ const stamp=key+"/"+alive(B).join("");
+ if(!S_.P||S_.stamp!==stamp||S_.P.src!==B){const P=cloneB(B);P.src=B;P.t=B.v;P.ac=CONFIG.acoes||2;P.lv=1;P.hit=[];S_.q=S_.q.filter(a=>prevApply(P,a));P.ev=[];S_.P=P;S_.stamp=stamp;SEL=null}
+ mateApply(S_.P,B);return S_.P}
+const save=()=>window.cpSimNet&&window.cpSimNet.save(S_.key,S_.ok,S_.q);
+function add(a){const P=S_.P;if(S_.ok||!P)return;if(!prevApply(P,a))return toast("Não é possível planejar essa ação agora.");S_.q.push(a);SEL=null;save();zr()}
+function confirm_(){const B=BT;if(!B||!B.simul||B.over||S_.ok||S_.play||B.p[B.v].life<1)return;preview(B);S_.ok=1;SEL=null;save();zr()}
+
+/* ---------- painel ---------- */
+const chips=B=>{const r=window.cpSimNet?window.cpSimNet.ready(keyOf(B)):[];return`<div class="zsim-chips">${B.p.map((s,i)=>s.life<1?"":`<span class="${(i===B.v?S_.ok:r.includes(i))?"on":""}">${(i===B.v?S_.ok:r.includes(i))?"✅":"⏳"} ${i===B.v?"Você":esc(s.n)}</span>`).join("")}</div>`};
+const resumo=()=>S_.resumo.length?`<details class="zsim-res"><summary>📜 O que aconteceu no último turno</summary><ol>${S_.resumo.map(t=>`<li>${esc(t)}</li>`).join("")}</ol></details>`:"";
+const planList=(B,q)=>{let n=0;return q.length?`<ul class="zsim-plan">${q.map(a=>`<li><b>${a.k==="dr"?"＋":++n+"."}</b> ${esc(describe(B,B.v,a))}</li>`).join("")}</ul>`:""};
+function foot(B){const gone=B.p.map((s,i)=>i).filter(i=>i!==B.v&&B.p[i].life>0&&(B.simMiss||{})[i]>=2);
+ return`${gone.map(i=>`<button class="bk" data-z="simkick:${i}">⏳ Remover ${esc(B.p[i].n)} · ausente</button>`).join("")}<button class="bk" data-z="sync">↻ Atualizar</button><button class="bk" data-z="quit">Desistir</button>`}
+function panelize(html){
+ const m=S_.panel;if(!m)return html;const B=m.B;
+ const t=document.createElement("template");t.innerHTML=html;const zc_=t.content.querySelector(".zc");if(!zc_)return html;
+ if(m.mode==="play"){const p=S_.play,f=p.frames[p.i];zc_.innerHTML=`<div class="zsim-now"><small>${p.i+1}/${p.frames.length}</small><b>${esc(f.title)}</b><span>${esc(f.sub)}</span></div><button class="bt cy" data-z="simskip">Pular animação ▶▶</button>`}
+ else if(m.mode==="out")zc_.innerHTML=`<p class="zst">👁 Você foi eliminado · acompanhando</p>${chips(B)}${resumo()}<button class="bk" data-z="sync">↻ Atualizar</button><button class="bk" data-z="leave">Sair da mesa</button>`;
+ else if(m.mode==="wait"){zc_.innerHTML=`<p class="zst">✅ Pronto · aguardando os outros<span class="zlt" id="zsimt"></span></p>${chips(B)}${planList(S_.P,S_.q)||'<p class="zst">Você não planejou ações neste turno.</p>'}${resumo()}${foot(B)}`}
+ else{ // planejando: aproveita o painel normal de ações
+  zc_.querySelectorAll('#zlt,[data-z="quit"],[data-z="sync"],[data-z="kick"],[data-lvab]').forEach(x=>x.remove());
+  const st=zc_.querySelector(".zst");if(st)st.textContent=st.textContent.replace(" · quem começa faz 1 ação","");
+  zc_.querySelectorAll('[data-z="end"]').forEach(x=>{x.textContent="✅ Pronto";x.className="bt cy"});
+  zc_.insertAdjacentHTML("afterbegin",`<p class="zst">🔀 Planeje seu turno<span class="zlt" id="zsimt"></span></p>${chips(B)}`);
+  const last=S_.q[S_.q.length-1];
+  zc_.insertAdjacentHTML("beforeend",`${planList(S_.P,S_.q)}${S_.q.length?`<button class="bt gh${last.k==="dr"?" off":""}" data-z="simundo">↶ Desfazer última</button>`:""}${SEL?"":resumo()}${foot(B)}`)}
+ // plano da dupla: no meio do tabuleiro, sem empurrar os botões
+ if(m.mode!=="play"){const box=partner(B),log=t.content.querySelector(".zlog");if(box&&log){const mid=document.createElement("div");mid.className="zsim-mid";log.replaceWith(mid);mid.appendChild(log);mid.insertAdjacentHTML("beforeend",box)}}
+ return t.innerHTML}
+function partner(B){const m=mate(B);if(!m)return"";let n=0;return`<div class="zsim-mate"><b>🤝 ${esc(B.p[m.j].n)} ${m.ok?"✅ pronto":"· planejando…"}</b>${m.q.length?m.q.map(a=>`<span>${a.k==="dr"?"＋":++n+"."} ${esc(describe(B,m.j,a))}</span>`).join(""):"<span>nada planejado ainda</span>"}</div>`}
+{const set0=cpZbSet;cpZbSet=function(h){try{h=panelize(h)}catch(e){console.warn("painel simultâneo",e)}const r=set0.call(this,h),m=S_.panel,fase=m?m.mode+keyOf(m.B):"";if(fase!==S_.fase){S_.fase=fase;const z=document.querySelector("#zb .zc");if(z)z.scrollTop=0}return r}}
+{const zr0=zr;zr=function(){
+ const B=BT;if(!B||!B.simul){S_.panel=null;return zr0.apply(this,arguments)}
+ B.ev=(B.ev||[]).filter(e=>e&&e.k!=="turn");
+ let view=B,mode=null;
+ if(S_.play&&S_.play.B===B){view=S_.play.frames[S_.play.i].view;mode="play"}
+ else if(!B.over){if(B.p[B.v].life<1){mode="out";view=cloneB(B);view.t=B.v;view.lv=1}else{view=preview(B);mode=S_.ok?"wait":"plan";if(B.ev.length){view.ev.push(...B.ev.splice(0))}}}
+ S_.panel=mode?{B,mode}:null;BT=view;
+ try{return zr0.apply(this,arguments)}finally{BT=B;window.cpSimNet&&window.cpSimNet.clock()}}}
+
+/* ---------- animação ---------- */
+function stop(){if(S_.play){clearTimeout(S_.play.tm);S_.play=null}}
+function play(B,frames,done){
+ stop();if(!frames.length){zr();done&&done();return}
+ const p=S_.play={B,frames,i:0,done,tm:0};
+ const step=()=>{if(S_.play!==p)return;if(BT!==B){S_.play=null;return}const f=p.frames[p.i];SEL=null;zr();if(f.skill)try{cpxSkill(...f.skill)}catch(e){}
+  p.tm=setTimeout(()=>{if(S_.play!==p)return;if(++p.i<p.frames.length)step();else end()},f.ms)};
+ const end=()=>{S_.play=null;if(BT!==B)return;zr();done&&done()};
+ p.end=()=>{clearTimeout(p.tm);window.__cpFxGen=(window.__cpFxGen||0)+1;try{zfx.replaceChildren()}catch(e){}end()};
+ step()}
+
+/* ---------- toques ---------- */
+{const zc0=zc;zc=function(a){
+ const B=BT;if(!B||!B.simul)return zc0.apply(this,arguments);
+ if(a==="sync"||a==="leave")return zc0.apply(this,arguments);
+ if(a==="quit")return ask("Desistir da luta?","Conta como derrota.","Desistir",()=>{if(BT===B&&!B.over&&B.p[B.v].life>0)window.cpSimNet.cmd({k:"qt",s:B.v})},1);
+ if(String(a).startsWith("simkick:")){const s=+a.slice(8);return ask("Remover "+esc(B.p[s].n)+"?","Use só se essa pessoa sumiu da partida.","Remover",()=>{if(BT===B&&!B.over)window.cpSimNet.cmd({k:"qt",s})},1)}
+ if(a==="simskip")return S_.play&&S_.play.end();
+ if(a[0]==="u"&&(S_.play||B.over||S_.ok||B.p[B.v].life<1)){const x=zfnd(S_.play?S_.play.frames[S_.play.i].view:S_.ok&&S_.P?S_.P:B,a.slice(2));x&&yinf(x);return}
+ if(S_.play||B.over||S_.ok||B.p[B.v].life<1)return;
+ const P=preview(B),me=P.v,s=P.p[me],foes=P.p.length>2?en_(P):P.p[1-me].f.filter(Boolean),seatOf=u=>P.p.findIndex(x=>x.f.includes(u));
+ const useSk=()=>{const u=SEL.u,i=SEL.i,g=SEL.g||{},ab=u.ab[i],ch=u.chg&&u.chg[i],loading=!!(ab.chargeMode&&!ch),act={k:"sk",u:u.id,i};
+  if(!loading){ // fixa o alvo no momento do plano: se ele sair do lugar, a ação falha (sem redirecionar)
+   if(ab.ef.some(e=>efA(e)==="e")){const t=g.e||foes[0];if(t){act.e=t.id;act.es=seatOf(t);act.ek=P.p[act.es].f.indexOf(t)}}
+   if(ab.ef.some(e=>efA(e)==="a")){const t=g.a||(s.f.includes(u)?u:s.f.find(Boolean));if(t){const at=g.a?g.at:[me,s.f.indexOf(t)];act.a=t.id;act.as=at[0];act.ak=at[1]}}}
+  add(act)};
+ if(a==="cancel"){SEL=null;return zr()}
+ if(a==="simundo"){const l=S_.q[S_.q.length-1];if(!l)return;if(l.k==="dr")return toast("A compra não pode ser desfeita.");S_.q.pop();S_.P=null;SEL=null;preview(B);save();return zr()}
+ if(a==="end")return P.ac>0?ask("Confirmar o turno?","Ainda sobram ações; elas serão perdidas.","Pronto",()=>confirm_()):confirm_();
+ if(a==="draw"){if(s.r.length>=3+(s.rx||0)||!s.dk.length)return toast(s.dk.length?"Banco cheio.":"O baralho acabou.");return add({k:"dr"})}
+ if(a==="useSk"&&SEL&&SEL.m==="s"&&SEL.preview&&!SEL.q.length){if(P.ac<1)return toast("Você não tem ações disponíveis.");return useSk()}
+ if(a==="atk"&&SEL&&!SEL.u.u){if(P.ac<1)return toast("Você não tem ações disponíveis.");SEL.m="a";return zr()}
+ if(a==="swap"&&SEL&&SEL.r&&!SEL.m){if(P.ac<1)return toast("Você não tem ações disponíveis.");SEL.m="w";return zr()}
+ if(a==="place"&&SEL)return add({k:"pl",u:SEL.u.id});
+ if(a[0]==="k"&&SEL){const i=+a.slice(1),ab=SEL.u.ab[i];if(!ab||SEL.u.cd[i]||P.ac<1)return;const ch=SEL.u.chg&&SEL.u.chg[i],pending=!!(ab.chargeMode&&ch&&P.n<ch.readyAt),ready=!!(ab.chargeMode&&ch&&P.n>=ch.readyAt);SEL.m="s";SEL.i=i;SEL.g={};SEL.preview=1;SEL.q=(ab.chargeMode&&!ready)?[]:[...new Set(ab.ef.map(efA).filter(x=>x==="e"||x==="a"))].filter(x=>(x==="e"?foes:al_(P,me)).length>1);SEL.chargePending=pending;return zr()}
+ if(a[0]==="u"){const id=a.slice(2),own=[...s.f,...s.r].find(u=>u&&u.id==id),en=foes.find(u=>u&&u.id==id);
+  if(SEL&&SEL.m==="w"){if(own&&s.f.includes(own))add({k:"sw",u:own.id,v:SEL.u.id});return}
+  if(SEL&&SEL.m==="a"){if(!en)return toast("Toque numa carta INIMIGA para atacar (ou em Cancelar).");if(!tg_(P).includes(en))return toast("🛡 Esse alvo está protegido: ataque a carta que tem Provocar.");const ts=seatOf(en);return add({k:"at",u:SEL.u.id,t:en.id,ts,tk:P.p[ts].f.indexOf(en)})}
+  if(SEL&&SEL.m==="s"){const k=SEL.q[0];if(k==="e"&&en)SEL.g.e=en;else if(k==="a"&&al_(P,me).some(u=>u.id===id)){const t=al_(P,me).find(u=>u.id===id),j=seatOf(t);SEL.g.a=t;SEL.g.at=[j,P.p[j].f.indexOf(t)]}else{toast(k==="e"?"Toque numa carta INIMIGA.":"Toque numa carta ALIADA em campo.");return}SEL.q.shift();return zr()}
+  if(own){if(SEL&&SEL.u===own&&!SEL.m)return yinf(own);SEL={u:own,r:s.r.includes(own)};zr()}else{const x=zfnd(P,id);x&&yinf(x)}}}}
+
+window.cpSim={resolve,quit,play,stop,confirm:confirm_,state:S_,key:keyOf,alive,reset(){stop();S_.q=[];S_.key="";S_.ok=0;S_.P=null;S_.stamp="";S_.resumo=[];SEL=null}};
+const css=document.createElement("style");css.textContent=`.zsim-chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.zsim-chips span{padding:3px 9px;border-radius:99px;background:#ffffff10;font-size:.68rem;font-weight:700}.zsim-chips span.on{background:#2f6b3d80}#zb .zsim-mid{grid-row:2;grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:0;overflow:hidden}#zb .zsim-mid>.zlog{flex:0 0 auto}.zsim-mate{display:grid;gap:2px;align-content:start;flex:0 1 auto;min-height:0;overflow:auto;align-self:center;width:calc(100% - 8px);max-width:520px;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:1px solid #6fd3ff55;background:#6fd3ff14;font-size:.72rem;line-height:1.4;text-align:left}.zsim-plan{list-style:none;margin:4px 0;padding:6px 10px;border-radius:10px;background:#ffffff0d;font-size:.72rem;line-height:1.5;text-align:left}.zsim-now{display:grid;gap:3px;text-align:center;padding:8px}.zsim-now b{font-size:1rem}.zsim-now span{font-size:.8rem}.zsim-now small{opacity:.6}.zsim-res{font-size:.7rem;text-align:left}.zsim-res summary{text-align:center;cursor:pointer}.zsim-res ol{margin:4px 0;padding-left:18px;max-height:26vh;overflow:auto}`;document.head.append(css);
 })();
 </script>
 </body>
