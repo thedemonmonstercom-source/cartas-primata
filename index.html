@@ -13645,7 +13645,7 @@ function css(){if($("cxcss"))return;const s=D.createElement("style");s.id="cxcss
 #cpcx .cxs{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
 #cpcx .cxs.lt{background:#d7c9a7}#cpcx .cxs.dk{background:#7d6a4c}
 #cpcx .cxs.sel{box-shadow:inset 0 0 0 3px #ffd24a;background:#c9b04a}
-#cpcx .cxbox.sc{flex:1 1 0;min-height:0}
+#cpcx .cxbox.cxsc{flex:1 1 0;min-height:0}
 #cpcx .cxs.ck{background:#a33030;box-shadow:inset 0 0 0 3px #ff6b5a}
 #cpcx .cxs.lm{box-shadow:inset 0 0 0 2px #4aa8ff88}
 #cpcx .cxs.mv::after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:#1f7a46cc}
@@ -13684,7 +13684,7 @@ window.cpChessOpen=()=>{const m=$("cpm");m&&m.remove();css();G={mode:"lin",bud:0
 function screenSetup(){
  const capTxt=Object.keys(CAP).map(t=>`${TY[t]} ${rk(CAP[t]-1)[0]}`).join(" · "),nok=!!(NET()&&NET().ok&&NET().ok());
  root.innerHTML=`<div class="cxh"><span>♟️ Xadrez de cartas</span><button data-x="close" aria-label="Fechar">✕</button></div>
- <div class="cxbox sc"><b>Como as cartas viram peças</b>
+ <div class="cxbox cxsc"><b>Como as cartas viram peças</b>
  <button class="cxo${G.mode==="lin"?" on":""}" data-x="mode" data-v="lin"><b>🧬 Linhagem</b><small>Uma carta por tipo de peça: todos os peões usam a mesma carta, os 2 cavalos usam a mesma, e assim por diante (6 cartas). Cada peça tem a própria vida.</small></button>
  <button class="cxo${G.mode==="free"?" on":""}" data-x="mode" data-v="free"><b>🎭 Tropa livre</b><small>Cada uma das 16 peças pode ser uma carta diferente (16 cartas). Ao promover, a carta só ganha o movimento da nova peça.</small></button>
  <b>Fim da partida</b>
@@ -13950,10 +13950,10 @@ function onNet(d,id){
  if(G.rule==="mate"&&G.turn===N.me&&inCheck(G.board,G.turn))say("⚠️ Xeque!")}
 /* lista de amigos e convite */
 async function screenFriends(){
- root.innerHTML=`<div class="cxh"><span>🌐 Escolha o adversário</span><button data-x="setup" aria-label="Voltar">✕</button></div><div class="cxbox sc"><p class="mut">Carregando jogadores…</p></div>`;
+ root.innerHTML=`<div class="cxh"><span>🌐 Escolha o adversário</span><button data-x="setup" aria-label="Voltar">✕</button></div><div class="cxbox cxsc"><p class="mut">Carregando jogadores…</p></div>`;
  let pl=[];try{pl=await NET().players()}catch(e){}
  if(!root||!G||G.board)return;G.pl=pl;
- root.innerHTML=`<div class="cxh"><span>🌐 Escolha o adversário</span><button data-x="setup" aria-label="Voltar">✕</button></div><div class="cxbox sc"><p class="mut">Seu amigo precisa estar com o jogo aberto. Configuração: ${G.mode==="lin"?"Linhagem":"Tropa livre"} · ${G.rule==="bat"?"Rei cai na batalha":"xadrez oficial"} · ${["sem orçamento","rank máx. por peça",PTS+" pontos"][G.bud|0]}.</p>${pl.length?pl.map((p,i)=>`<button class="cxo" data-x="inv" data-v="${i}"><b>${E(p.n)}</b><small>Desafiar para o xadrez de cartas</small></button>`).join(""):`<p>Nenhum jogador encontrado.</p>`}</div>`}
+ root.innerHTML=`<div class="cxh"><span>🌐 Escolha o adversário</span><button data-x="setup" aria-label="Voltar">✕</button></div><div class="cxbox cxsc"><p class="mut">Seu amigo precisa estar com o jogo aberto. Configuração: ${G.mode==="lin"?"Linhagem":"Tropa livre"} · ${G.rule==="bat"?"Rei cai na batalha":"xadrez oficial"} · ${["sem orçamento","rank máx. por peça",PTS+" pontos"][G.bud|0]}.</p>${pl.length?pl.map((p,i)=>`<button class="cxo" data-x="inv" data-v="${i}"><b>${E(p.n)}</b><small>Desafiar para o xadrez de cartas</small></button>`).join(""):`<p>Nenhum jogador encontrado.</p>`}</div>`}
 async function inviteTo(i){
  const p=G.pl&&G.pl[i];if(!p)return;
  const slots=G.mode==="lin"?SL_LIN:SL_FREE;if(owned().length<slots.length)return say(`Você precisa de pelo menos ${slots.length} cartas na coleção para este modo.`);
