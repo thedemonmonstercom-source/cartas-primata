@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#161618">
 <meta name="application-version" content="1.3.13">
 <!-- COLEÇÃO PRIMATA · VERSÃO 1.3.13 -->
@@ -7487,7 +7487,7 @@ function cpPresenceViewTick(){
 function cpPresenceViewStart(){clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=setInterval(cpPresenceViewTick,15000);cpPresenceViewTick()}
 function cpPresenceStop(){clearInterval(CP_PRES_TIMER);clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_TIMER=CP_PRES_VIEW_TIMER=0;if(U&&U.uid)return cpPresenceWrite(false)}
 function cpRenderPlayers(){
- if(CP_PVIEW!=="list")return;cpPresenceViewStart();
+ if(CP_PVIEW!=="list")return;if(document.getElementById("cpcx")||(typeof zb!=="undefined"&&zb&&!zb.hidden)||window.LV)return; /* não reabre a lista por cima do xadrez/batalha */cpPresenceViewStart();
  const ni=TIN.filter(t=>t.s=="p"),no=TOUT.filter(t=>t.s=="p");
  modal(`<button class="bt gh" data-a="onl">‹ Online</button><button class="bt cy" data-a="chx">♟️ Xadrez de cartas</button>`+
  (ni.length?`<h4>Trocas recebidas</h4>`+ni.map(t=>`<div class="cxpt"><span><b>${esc(t.dn)}</b> oferece <b>${cn(t.o)}</b> por <b>${cn(t.q)}</b> (sua)</span><div><button class="bt cy" data-a="ac" data-v="${t.id}">Aceitar</button><button class="bt gh" data-a="no" data-v="${t.id}">Recusar</button></div></div>`).join(""):"")+ 
@@ -7517,7 +7517,7 @@ ver=function(i){
 /* CSS movido para #cp-css */
 document.addEventListener("click",e=>{if(e.target&&e.target.id==="cpm"){CP_PVIEW="";CP_PROFILE_ID="";clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=0;if(CP_PWS){CP_PWS();CP_PWS=null}}},true);
 const cpActBase=act;
-act=function(a,v){if(a==="me"){CP_PVIEW="";CP_PROFILE_ID="";clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=0;if(CP_PWS){CP_PWS();CP_PWS=null}}else if(a==="pj"){CP_PVIEW="list"}else if(a==="px"){CP_PVIEW="";CP_PROFILE_ID="";clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=0;if(CP_PWS){CP_PWS();CP_PWS=null}}return cpActBase.apply(this,arguments)};
+act=function(a,v){if(a==="me"){CP_PVIEW="";CP_PROFILE_ID="";clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=0;if(CP_PWS){CP_PWS();CP_PWS=null}}else if(a==="pj"){CP_PVIEW="list"}else if(a==="chx"){CP_PVIEW="";CP_PROFILE_ID="";clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=0;if(CP_PWS){CP_PWS();CP_PWS=null}}else if(a==="px"){CP_PVIEW="";CP_PROFILE_ID="";clearInterval(CP_PRES_VIEW_TIMER);CP_PRES_VIEW_TIMER=0;if(CP_PWS){CP_PWS();CP_PWS=null}}return cpActBase.apply(this,arguments)};
 const cpSairBase=sair;
 sair=function(){if(!confirm("Sair da conta de "+ME.n+"?"))return;cpPresenceStop().finally(()=>pushSave().then(()=>A.signOut(au)).then(()=>location.reload()))};
 
@@ -10264,30 +10264,37 @@ window.cpRefSel=r=>{const i=window.CPREF==null?r.length-1:window.CPREF;return `<
 D.addEventListener("change",e=>{const s=e.target.closest&&e.target.closest("[data-cp-ref]");if(!s)return;const i=+s.value,rf=JSON.parse(s.dataset.refs)[i];window.CPREF=i;window.CPREF_USER_SET=true;D.querySelectorAll(".cp-sheet-stat").forEach((el,k)=>{const mx=rf[k+1],v=+el.querySelector(".cp-sheet-stat-top b").textContent.replace(/\D/g,"")||0;el.querySelector(".cp-sheet-stat-track i").style.width=Math.max(v>0?1.2:0,Math.min(100,v/mx*100)).toFixed(1)+"%";const m=el.querySelector("small");m.innerHTML=m.innerHTML.replace(/escala global até \S+ \d+/,"escala global até "+rf[0]+" "+Math.round(mx))});const n=D.querySelector(".cp-stat-scale-note");if(n)n.textContent="Barras comparadas com o rank "+rf[0]+" no nível máximo"})})();</script>
 
 
-<script id="cp-nozoom">(()=>{const D=document,k=e=>e.preventDefault();["gesturestart","gesturechange","gestureend"].forEach(n=>D.addEventListener(n,k,{passive:false}));})();</script>
-<script id="cp-fit">(()=>{const D=document,H=D.documentElement;let tm=0,lw=innerWidth,last=0;
-/* 1.3.13 · Aba Batalha (e demais abas, menos Coleção e Missões) sempre na versão que cabe numa tela só.
-   Antes: a tela era desenhada grande e ~120 ms depois (ou até 1 s com o dedo na tela) encolhia, e isso se repetia a cada redesenho = tremedeira.
-   Agora: o ajuste roda NA HORA em que o conteúdo muda (antes de o navegador pintar), então a versão grande nunca aparece;
-   um segundo ajuste logo depois só corrige se a diferença for maior que 2% (sem tremer). */
-const probe=D.createElement("div");probe.setAttribute("aria-hidden","true");probe.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";(D.body||H).appendChild(probe);
-const vh=()=>probe.offsetHeight||innerHeight;
-const ovOn=()=>cpFxPause.has("overlay")||cpFxPause.has("fusion");let pend=0;
-function fit(){tm=0;const m=D.getElementById("m");if(!m||D.hidden)return;if(ovOn()){pend=1;return}pend=0;
-const y=scrollY,sb=H.style.scrollBehavior;H.style.scrollBehavior="auto";
-const ks=[...m.children].filter(e=>e.tagName!=="NAV"),prev=ks.map(e=>e.style.zoom),pv=v=>v?parseFloat(v):1;
-ks.forEach(e=>e.style.zoom="");
-const on=m.querySelector("nav button.on"),k=on?on.textContent.trim():"";let s=1;
-if(on&&!/^(Coleção|Missões)/.test(k)){const V=vh();for(let i=0;i<5;i++){const h=H.scrollHeight;if(h-V<=1)break;s=Math.max(.6,s*V/h);ks.forEach(e=>e.style.zoom=s.toFixed(3));if(s<=.6)break}}
-if(ks.length&&ks.every((e,i)=>Math.abs(pv(prev[i])-s)<.02))ks.forEach((e,i)=>{e.style.zoom=prev[i]});
-if(y>0&&Math.abs(scrollY-y)>1)scrollTo(0,y);H.style.scrollBehavior=sb}
-const go=()=>{const t=performance.now();if(t-last>60){last=t;fit()}clearTimeout(tm);tm=setTimeout(fit,140)};
-const m=D.getElementById("m");if(m)new MutationObserver(go).observe(m,{childList:true,subtree:true});
-new MutationObserver(()=>{if(pend&&!ovOn()){pend=0;fit()}}).observe(H,{attributes:true,attributeFilter:["class"]});
-addEventListener("resize",()=>{if(innerWidth!==lw){lw=innerWidth;go()}});addEventListener("orientationchange",()=>{lw=innerWidth;go()});
-if(D.fonts&&D.fonts.ready)D.fonts.ready.then(go).catch(()=>{});
-go()})();
-</script>
+<style id="cp-layout-v301">
+/* v3.0.1 · LAYOUT SEM ZOOM FORÇADO
+   1) Enquanto houver batalha, xadrez ou janela aberta, a página de trás NÃO rola (arrastar não move mais nada atrás).
+   2) Toque rápido sem esperar zoom por duplo toque; zoom por pinça liberado.
+   3) Batalha 1v1 com o celular deitado: tabuleiro à esquerda, painel de ações à direita, tudo numa tela só. */
+html{touch-action:manipulation}
+html:has(#zb:not([hidden])),html:has(#cpcx),html:has(#cpm),
+body:has(#zb:not([hidden])),body:has(#cpcx),body:has(#cpm){overflow:hidden!important;overscroll-behavior:none}
+#zb:not([hidden]){overscroll-behavior:none;touch-action:manipulation}
+@media (orientation:landscape) and (max-height:600px){
+ #zb:not([hidden]):not(:has(.zqm,.cp-solo-boss-board,.raid-board)){
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(210px,34vw,320px);grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr) auto auto;
+  column-gap:8px!important;row-gap:3px!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+  padding:calc(env(safe-area-inset-top,0px) + 3px) calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 3px) calc(env(safe-area-inset-left,0px) + 8px)!important}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board))>*{grid-column:1;min-width:0;min-height:0}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board))>.zc{grid-column:2;grid-row:1 / span 6;max-height:none!important;height:auto!important;align-self:stretch;flex:1 1 auto!important;overflow:auto!important;margin:0!important;border-radius:14px!important;border:1px solid #ffffff20!important;padding:8px!important}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zs{padding:2px 3px!important;gap:2px!important;display:flex;flex-direction:column;justify-content:space-evenly;overflow:hidden}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zt{padding:1px 6px!important;min-height:22px;flex:0 0 auto}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zt b{font-size:.7rem!important}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zrow{--cw:clamp(26px,calc((100dvh - 172px)/4.4),66px)!important;gap:3px!important;justify-content:center}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zrs{--cw:clamp(20px,calc((100dvh - 172px)/6.4),46px)!important}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zlog{min-height:1.4em!important;max-height:2.4em;overflow:hidden;font-size:.56rem!important;line-height:1.15!important;margin:0!important;padding:1px 5px!important}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .ztrib{margin:0!important;padding:1px 6px!important;font-size:.58rem!important}
+ #zb:not(:has(.zqm,.cp-solo-boss-board,.raid-board)) .zc .bt{min-height:32px!important;padding:6px 6px!important;font-size:.64rem!important}
+}
+</style>
+<script id="cp-nozoom">/* v3.0.1 · o zoom por pinça agora é permitido; o jogo não força mais "sem zoom". */</script>
+<script id="cp-fit">(()=>{/* v3.0.1 · REMOVIDO o encolhimento automático por script (style.zoom em #m).
+   Ele media a tela e refazia o layout inteiro a cada mudança (forçava recálculo repetido = lentidão, tremedeira e letras minúsculas).
+   Agora cada tela usa tamanho normal (100%) e o encaixe é feito só por CSS. Aqui só limpamos qualquer zoom antigo. */
+const D=document,clear=()=>{const m=D.getElementById("m");if(!m)return;[...m.children].forEach(e=>{if(e.style&&e.style.zoom)e.style.zoom=""})};clear();setTimeout(clear,400);})();</script>
 <script id="cp-motion">(()=>{/* Transição leve ao trocar de aba: só quando a aba muda, 1 vez (.2s, só opacidade), sem forçar layout. Respeita modo leve, reduzir movimento e cpFxPause. */
 let last=null,tm=0;
 const hook=()=>{try{const t=typeof tab!=="undefined"?tab:null,prev=last;last=t;if(prev===null||prev===t)return;
@@ -14446,7 +14453,7 @@ function preview(B){
  if(!S_.P||S_.stamp!==stamp||S_.P.src!==B){const P=cloneB(B);P.src=B;P.t=B.v;P.ac=CONFIG.acoes||2;P.lv=1;P.hit=[];S_.q=S_.q.filter(a=>prevApply(P,a));P.ev=[];S_.P=P;S_.stamp=stamp;SEL=null}
  mateApply(S_.P,B);return S_.P}
 const save=()=>window.cpSimNet&&window.cpSimNet.save(S_.key,S_.ok,S_.q);
-function add(a){const P=S_.P;if(S_.ok||!P)return;if(!prevApply(P,a))return toast("Não é possível planejar essa ação agora.");S_.q.push(a);SEL=null;save();zr()}
+function add(a){const P=S_.P;if(S_.ok||!P)return;if(!prevApply(P,a))return toast("Não é possível planejar essa ação agora.");S_.q.push(a);SEL=null;save();zr();if(P.ac<1&&!S_.ok)confirm_()} /* sem ações sobrando: o turno é confirmado sozinho, como no turno normal */
 function confirm_(){const B=BT;if(!B||!B.simul||B.over||S_.ok||S_.play||B.p[B.v].life<1)return;preview(B);S_.ok=1;SEL=null;save();zr()}
 
 /* ---------- painel ---------- */
@@ -14526,6 +14533,197 @@ function play(B,frames,done){
 window.cpSim={resolve,quit,play,stop,confirm:confirm_,state:S_,key:keyOf,alive,reset(){stop();S_.q=[];S_.key="";S_.ok=0;S_.P=null;S_.stamp="";S_.resumo=[];SEL=null}};
 const css=document.createElement("style");css.textContent=`.zsim-chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.zsim-chips span{padding:3px 9px;border-radius:99px;background:#ffffff10;font-size:.68rem;font-weight:700}.zsim-chips span.on{background:#2f6b3d80}#zb .zsim-mid{grid-row:2;grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:0;overflow:hidden}#zb .zsim-mid>.zlog{flex:0 0 auto}.zsim-mate{display:grid;gap:2px;align-content:start;flex:0 1 auto;min-height:0;overflow:auto;align-self:center;width:calc(100% - 8px);max-width:520px;box-sizing:border-box;padding:6px 10px;border-radius:10px;border:1px solid #6fd3ff55;background:#6fd3ff14;font-size:.72rem;line-height:1.4;text-align:left}.zsim-plan{list-style:none;margin:4px 0;padding:6px 10px;border-radius:10px;background:#ffffff0d;font-size:.72rem;line-height:1.5;text-align:left}.zsim-now{display:grid;gap:3px;text-align:center;padding:8px}.zsim-now b{font-size:1rem}.zsim-now span{font-size:.8rem}.zsim-now small{opacity:.6}.zsim-res{font-size:.7rem;text-align:left}.zsim-res summary{text-align:center;cursor:pointer}.zsim-res ol{margin:4px 0;padding-left:18px;max-height:26vh;overflow:auto}`;document.head.append(css);
 })();
+</script>
+<script id="cp-modes">
+/* ===== COMBATE · ESTILOS DE CARTA (Órbita · Verso · Giro · Clássico) =====
+   Camada extra: usa as ações do jogo (zc: atk, k0.., useSk, place, swap, cancel) sem mudar as regras. */
+(function(){
+if(window.__cpm)return;
+if(typeof zr!=="function"||typeof zc!=="function"||typeof zb==="undefined"||typeof cpZbSet!=="function")return;
+window.__cpm=1;
+const KEY="cp_cardmode",D=document.documentElement,
+MODES={orbita:["Órbita","🪐","Toque na carta: os botões de ataque e habilidades giram em volta dela. Toque num botão para ler, toque de novo para usar."],
+verso:["Verso","🔄","Toque na carta: ela vira e mostra a ficha completa, com os botões de atacar e usar habilidade."],
+giro:["Giro","🌀","Órbita + Verso: escolha uma habilidade em volta da carta e ela vira para mostrar os detalhes."],
+classico:["Clássico","▤","Barra de botões embaixo da tela, como era antes."]};
+let MODE="orbita";try{const v=localStorage.getItem(KEY);if(MODES[v])MODE=v}catch(e){}
+D.dataset.cpm=MODE;
+const q=(s,r)=>(r||document).querySelector(s),on=()=>MODE!=="classico";
+let pick=-1,flipEl=null;
+function can(){const B=BT;return !!(B&&!zb.hidden&&!B.over&&!PASS&&!(B.ai&&B.t!=0)&&!(B.lv&&B.t!=B.v))}
+function sk(u,i){const B=BT,a=u.ab[i],ch=u.chg&&u.chg[i],pend=!!(a.chargeMode&&ch&&B.n<ch.readyAt),rdy=!!(a.chargeMode&&ch&&B.n>=ch.readyAt),two=a.chargeMode==="same"&&!ch&&B.ac<2,cd=u.cd[i]||0;
+ let why="";if(pend)why="Carregando · "+Math.max(1,ch.readyAt-B.n)+" turno(s)";else if(cd)why="Em recarga · "+cd+" turno(s)";else if(!B.ac)why="Sem ações";else if(two)why="Requer 2 ações";
+ const lab=pend?"🔋"+Math.max(1,ch.readyAt-B.n):cd?"⏳"+cd:rdy?"carregada":a.chargeMode?"carregar":String(a.n).split(" ")[0];
+ const use=pend?"Carregando…":rdy?"Usar carregada · 1 ação":a.chargeMode&&!ch?"Carregar · 1 ação":"Usar · 1 ação";
+ let ic="✦";try{ic=elSkillEls(a,u).map(k=>EL[k]).join("")||"✦"}catch(e){}
+ let ds="";try{ds=esc(dsc(a))}catch(e){}
+ return{a,why,lab,use,ic,ds,lock:!!why,glow:rdy}}
+function items(u){const B=BT,r=SEL&&SEL.r,it=[];
+ if(r){const s=cur_(B),emp=s.f.includes(null),sw=!!(B.o&&B.o.r6&&!emp);
+  it.push(sw?{id:"swap",ic:"🔁",lab:"Trocar",lock:!B.ac,why:"Sem ações"}:{id:"place",ic:"⬇",lab:"Em campo",lock:!(emp&&B.ac),why:emp?"Sem ações":"Campo cheio"});
+  it.push({id:"info",ic:"ⓘ",lab:"Info"});return it}
+ const fo=tg_(B).length>0;
+ it.push({id:"atk",ic:"⚔",lab:"Atacar",cls:"atk",lock:!!(u.u||!fo||!B.ac),why:u.u?"Esta carta já agiu":!fo?"Sem alvo para atacar":"Sem ações"});
+ u.ab.forEach((a,i)=>{const s=sk(u,i);it.push({id:"k"+i,ic:s.ic,lab:s.lab,lock:s.lock,why:s.why,glow:s.glow,sk:s})});
+ if(MODE==="orbita")it.push({id:"info",ic:"ⓘ",lab:"Info"});
+ return it}
+function cardH(u){const lv=u.lv==null?lvl(u.c):Math.min(u.lv,5),rad=cardRadius(lv);
+ return `<div class="zu cpm-zu" style="--rc:${R[u.c.r][1]};--l:${lv};--card-rx:${rad.x.toFixed(2)}%;--card-ry:${rad.y.toFixed(2)}%">${card({...u.c,el:u.el!==undefined?u.el:u.c.el,el2:u.el!==undefined?u.el2:u.c.el2},"",0,0,"",u.lv)}${yhb(u)}</div>`}
+function ficha(u){let h="";try{yinf(u);const e=document.getElementById("yinf"),b=e&&q(".yib",e);if(b){const x=b.cloneNode(true);x.querySelectorAll("[data-yx]").forEach(n=>n.remove());h=x.innerHTML}if(e)e.remove();YU=null}catch(e){}
+ return h||`<b>${u.c.n}</b>`}
+function useBtn(i,s){return `<button class="cpm-use${s.lock?" off":""}" data-cpa="use:${i}" data-why="${s.why}">${s.use}</button>`}
+function back(u,only){const d=document.createElement("div");d.innerHTML=ficha(u);const ab=[...d.querySelectorAll(".yab")];
+ u.ab.forEach((a,i)=>{if(ab[i])ab[i].insertAdjacentHTML("beforeend",useBtn(i,sk(u,i)))});
+ if(only!=null&&ab[only]){return ab[only].outerHTML+`<button class="cpm-use cpm-gh" data-cpa="flip">↩ Ver a ficha completa</button>`}
+ const atk=items(u)[0];
+ return d.innerHTML+(atk&&atk.id==="atk"?`<button class="cpm-use cpm-red${atk.lock?" off":""}" data-cpa="atk" data-why="${atk.why}">⚔ Atacar · 1 ação</button>`:"")}
+function rm(){const o=q("#cpm");if(o)o.remove();flipEl=null;pick=-1}
+function build(u){rm();const it=items(u),o=document.createElement("div");o.id="cpm";o.dataset.cpu=u.id;o.dataset.cpk=MODE;
+ const reserve=!!(SEL&&SEL.r),flip=!reserve&&MODE!=="orbita",ring=reserve||MODE!=="verso",wide=!reserve&&MODE==="verso";
+ const info=it.some(x=>x.id==="info"),m=it.length-(info?1:0);
+ const bt=ring?it.map((x,i)=>{const dg=i>=m?135:(m<=3?-135+i*90:-135+i*235/(m-1)),a=dg*Math.PI/180,L=Math.max(-14,Math.min(114,50+78*Math.cos(a))),T=Math.max(-12,Math.min(112,50+71*Math.sin(a))),z=it.length>7?50:60;
+  return `<button class="cpm-b${x.cls?" "+x.cls:""}${x.lock?" off":""}${x.glow?" go":""}" data-cpa="${x.id}" data-why="${x.why||""}" style="left:${L.toFixed(1)}%;top:${T.toFixed(1)}%;width:${z}px;height:${z}px;margin:-${z/2}px 0 0 -${z/2}px"><span>${x.ic}</span><small>${x.lab}</small></button>`}).join(""):"";
+ const mid=flip?`<div class="cpm-flip" id="cpm-fl"><div class="cpm-in"><div class="cpm-f">${cardH(u)}</div><div class="cpm-bk" id="cpm-bk">${back(u)}</div></div></div>`:cardH(u);
+ const hint=wide?"toque na carta para virar":flip?"toque numa habilidade · toque na carta para ver a ficha":"";
+ o.innerHTML=`<span class="cpm-x">toque fora para fechar</span><div class="cpm-st${wide?" wide":""}">${mid}${bt}<div class="cpm-h">${hint}</div></div>${!flip&&ring?`<div class="cpm-bub" id="cpm-bub"><b>${u.c.n}</b> Toque num botão para ver · toque de novo para usar</div>`:""}`;
+ flipEl=q("#cpm-fl",o);zb.appendChild(o);
+ o.onclick=e=>ck(e,u,o)}
+function go(i){const B=BT;rm();zc("k"+i);if(SEL&&SEL.m==="s"&&SEL.preview&&!SEL.q.length&&!SEL.chargePending)zc("useSk")}
+function ck(e,u,o){const b=e.target.closest("[data-cpa]");
+ if(!b){if(e.target.closest(".cpm-f")&&flipEl){flipEl.classList.toggle("back");return}if(e.target===o||e.target.closest(".cpm-x")||e.target.closest(".cpm-st")===null&&!e.target.closest(".cpm-bub")){rm();zc("cancel")}return}
+ const a=b.dataset.cpa;if(a==="flip"){flipEl&&flipEl.classList.remove("back");const bk=q("#cpm-bk");if(bk)bk.innerHTML=back(u);return}
+ if(a==="info")return yinf(u);
+ if(b.classList.contains("off")){const w=b.dataset.why;if(w)toast(w);return}
+ if(a==="atk"||a==="place"||a==="swap"){rm();return zc(a)}
+ if(a.startsWith("use:"))return go(+a.slice(4));
+ if(a[0]==="k"){const i=+a.slice(1);
+  if(MODE==="giro"){const bk=q("#cpm-bk");if(bk&&flipEl){bk.innerHTML=back(u,i);flipEl.classList.add("back")}return}
+  const s=sk(u,i),bu=q("#cpm-bub");if(pick!==i){pick=i;o.querySelectorAll(".cpm-b").forEach(x=>x.classList.toggle("sel",x===b));if(bu)bu.innerHTML=`<b>${s.ic} ${s.a.n}</b> · <small>recarga ${s.a.rc}${s.a.chargeMode?" · carga":""}</small><br>${s.ds||""}<br><b>${s.a.chargeMode&&!(u.chg&&u.chg[i])?"Toque de novo para começar a carregar":"Toque de novo para usar"}</b>`;return}
+  go(i)}}
+function hud(){try{if(!on()||!BT||zb.hidden)return;const B=BT,zts=[...zb.querySelectorAll(":scope>.zt")];
+ zts.forEach(z=>{const rl=q(".rlh",z),zi=q(".zi",z);if(rl&&zi&&rl.parentNode!==zi)zi.prepend(rl);if(!q(".cpm-av",z)){const m=((q("b",z)||{}).textContent||"").split("·").pop().trim(),av=document.createElement("span");av.className="cpm-av";av.textContent=(m[0]||"?").toUpperCase();z.prepend(av)}});
+ const lg=q(".zlog",zb);if(lg){const h=lg.innerHTML.split(/<br\s*\/?>/i);if(h.length>1)lg.innerHTML=h[h.length-1]||"&nbsp;"}
+ const sp=q(".zc .zspd",zb);if(sp)sp.dataset.s=sp.textContent.replace(/[^0-9x]/g,"");
+ if(zts.length===2&&!PASS){const z=zts[1];if(!q(".cpm-ac",z)){const me=B.ai?0:B.v;if(B.t===me){const n=Math.max((typeof CONFIG!=="undefined"&&CONFIG.acoes)||2,B.ac),sp=document.createElement("span");sp.className="cpm-ac";sp.textContent="⚡ "+"●".repeat(B.ac)+"○".repeat(Math.max(0,n-B.ac));z.prepend(sp)}}}
+ zb.querySelectorAll(".zc p.zst").forEach(p=>{const x=p.textContent;if(/ações\s*[●○]/.test(x)||x.indexOf("Toque na carta para agir")===0)p.classList.add("cpm-h")});
+ const tr=q(".ztrib",zb);if(tr&&/Sem sinergia/.test(tr.textContent))tr.classList.add("cpm-h")}catch(e){}}
+function sync(){try{D.dataset.cpm=MODE;hud();const o=q("#cpm"),ok=on()&&can()&&SEL&&SEL.u&&!SEL.m;
+ if(!ok){if(o)o.remove();return}
+ if(o&&o.dataset.cpu==SEL.u.id&&o.dataset.cpk===MODE)return;build(SEL.u)}catch(e){console.warn("cpm",e)}}
+{const z0=zr;zr=function(){const r=z0.apply(this,arguments);sync();return r}}
+{const s0=cpZbSet;cpZbSet=function(){const o=q("#cpm");if(o)o.remove();const r=s0.apply(this,arguments);if(o)zb.appendChild(o);hud();return r}}
+/* ----- Menu: escolha do estilo ----- */
+function paintMenu(b){b.innerHTML='<span class="yr-action-icon">🎴</span><span class="yr-action-copy"><b>Estilo de combate</b><small>'+MODES[MODE][0]+' · como agir com as cartas</small></span><span class="yr-action-arrow">›</span>'}
+function ensureMenu(){const r=q("#yrm");if(!r)return;const y=q(".yb",r)||r;let b=q("[data-cpm-open]",r);if(b)return;
+ b=document.createElement("button");b.setAttribute("data-cpm-open","1");b.className="yr-action-card";paintMenu(b);
+ const sec=q('.yr-sec[data-group="settings"]',y);
+ if(sec){const l=document.createElement("div");l.className="yr-list";l.append(b);sec.append(l)}
+ else{const s=q('[data-y="s"]',y);s?s.after(b):y.append(b)}}
+function picker(){const p=document.createElement("div");p.id="cpm-pick";
+ p.innerHTML=`<div class="cpm-pk"><h3>Estilo de combate</h3><p>Como agir ao tocar numa carta sua.</p>${Object.keys(MODES).map(k=>`<button data-cpmode="${k}" class="${k===MODE?"on":""}"><i>${MODES[k][1]}</i><span><b>${MODES[k][0]}</b><small>${MODES[k][2]}</small></span></button>`).join("")}<button class="cpm-pk-x" data-cpmode="">Fechar</button></div>`;
+ p.onclick=e=>{e.stopPropagation();e.preventDefault();const b=e.target.closest("[data-cpmode]");if(!b&&e.target!==p)return;const k=b&&b.dataset.cpmode;if(k&&MODES[k]){MODE=k;try{localStorage.setItem(KEY,k)}catch(x){}D.dataset.cpm=k;const mb=q("[data-cpm-open]");if(mb)paintMenu(mb);if(typeof toast==="function")toast("Estilo: "+MODES[k][0])}p.remove()};
+ document.body.append(p)}
+let mo=null;
+new MutationObserver(()=>{const r=q("#yrm");if(!r){mo=null;return}ensureMenu();if(!mo){mo=new MutationObserver(ensureMenu);mo.observe(r,{childList:true,subtree:true})}}).observe(document.body,{childList:true});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-cpm-open]")){e.stopPropagation();picker()}},true);
+document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("#zb .zlog");if(l&&on()&&BT){const o=q("#cpm-log");if(o){o.remove();return}const p=document.createElement("div");p.id="cpm-log";p.innerHTML="<h4>Últimos acontecimentos</h4>"+(BT.log||[]).slice(-12).reverse().map(x=>"<p>"+esc(x)+"</p>").join("");p.onclick=()=>p.remove();document.body.append(p)}});
+/* ----- Estilo ----- */
+const N='html[data-cpm]:not([data-cpm="classico"]) ';
+const css=document.createElement("style");css.textContent=`
+${N}#zb .cpm-h{display:none!important}
+${N}#zb>.zt{display:flex!important;align-items:center;gap:10px;padding:8px 12px!important;min-height:58px!important;border-radius:16px;background:linear-gradient(135deg,#ffffff24,#ffffff0c);border:1px solid #ffffff2b;box-shadow:0 4px 14px #0005;backdrop-filter:blur(6px)}
+${N}#zb>.zt>div:first-of-type{flex:1;min-width:0;order:2;text-align:left}
+${N}#zb>.zt .cpm-av{order:1;flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1rem;background:radial-gradient(circle at 30% 28%,var(--ac,#c78bff),#251a45);border:2px solid #ffffff66;box-shadow:0 2px 8px #0007}
+${N}#zb>.zt b{font-size:.72rem!important;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.05em}
+${N}#zb>.zt .zl{display:block;font-size:.98rem;line-height:1.1;letter-spacing:.02em;margin-top:2px;white-space:nowrap}${N}#zb>.zt .zi{font-size:.56rem}
+${N}#zb>.zt .cpm-ac{order:3;flex:none;padding:4px 10px;border-radius:999px;background:#ffd36a24;border:1px solid #ffd36a77;color:#ffd36a;font-weight:900;font-size:.85rem;letter-spacing:.08em}
+${N}#zb>.zt .zi{order:4;flex:none;gap:8px;justify-content:flex-end}
+${N}#zb>.zt .rlh{display:inline-flex;gap:4px}
+${N}#zb .zlog{margin:0 auto;width:fit-content;max-width:94%;padding:5px 14px;border-radius:999px;background:#0009;border:1px solid #ffffff22;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+${N}#zb .ztrib{margin:-2px auto;width:fit-content;max-width:94%;padding:4px 12px;border-radius:999px;background:#0008;border:1px solid #ffffff22;font-size:.72rem}
+${N}#zb .zc{flex:0 0 auto!important;align-content:flex-start!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;grid-template-columns:none!important;align-items:center;gap:8px;padding:10px!important;border-radius:18px;background:linear-gradient(160deg,#241b3f,#0f0f1a);border:1px solid #ffffff1f}
+${N}#zb .zc>p,${N}#zb .zc>.cp-battle-skill-preview,${N}#zb .zc>.cp-battle-element-legend{flex:1 1 100%;margin:0}
+${N}#zb .zc .two{display:contents}
+${N}#zb .zc .bt{flex:1 1 40%;margin:0}
+${N}#zb .zc .bt[data-z="end"]{order:1;flex:1 1 0;min-width:0;height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,#ff4f9a,#9d5bff);color:#fff;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 14px #9d5bff55}
+${N}#zb .zc .zspd,${N}#zb .zc .cp-el-guide-float,${N}#zb .zc .bk[data-z="quit"]{position:static!important;order:2;flex:none;width:46px;height:46px;margin:0!important;padding:0!important;border-radius:50%;border:1px solid #ffffff2e;background:#ffffff12;color:#fff;display:grid;place-items:center;font-size:0!important}
+${N}#zb .zc:has([data-z="cancel"]) .bt[data-z="end"]{display:none}
+${N}#zb .zc .zspd::before{content:"⏩";font-size:.9rem}${N}#zb .zc .zspd::after{content:attr(data-s);font-size:.6rem}
+${N}#zb .zc .cp-el-guide-float::before{content:"📖";font-size:1.15rem}
+${N}#zb .zc .bk[data-z="quit"]{order:3}${N}#zb .zc .bk[data-z="quit"]::before{content:"🏳";font-size:1.15rem}
+${N}#cpm-log{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;max-height:46%;overflow:auto;padding:14px;border-radius:18px;background:linear-gradient(160deg,#241b3f,#0f0f1a);border:1px solid #ffffff2b;font-size:.8rem;line-height:1.5}
+${N}#cpm-log h4{margin:0 0 8px;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}${N}#cpm-log p{margin:0 0 5px}
+html[data-cpm]:not([data-cpm="classico"]) #zb .zu .zic{display:none}
+html[data-cpm]:not([data-cpm="classico"]) #zb:has(.zpl[data-z="draw"]) .zc .bt[data-z="draw"]{display:none}
+#cpm{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 40%,#1b1830f7,#07070cfc);display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#cpm .cpm-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;font-size:.72rem;color:#b9b4cc;pointer-events:none}
+.cpm-st{position:relative;width:min(62vw,250px,50vh)}.cpm-st.wide{width:min(84vw,340px,57vh)}
+.cpm-zu{position:relative;display:block;width:100%;aspect-ratio:3/4;margin:0;pointer-events:none}
+.cpm-b{position:absolute;border-radius:50%;border:2px solid #ffffff44;background:#251d3a;color:#f4f2ee;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0;animation:cpmPop .22s both;box-shadow:0 4px 12px #0008}
+.cpm-b span{font-size:1.3rem;line-height:1}.cpm-b small{font-size:.56rem;margin-top:2px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpm-b.atk{background:#b8344a}.cpm-b.off{opacity:.42}.cpm-b.sel{border-color:var(--ac,#c78bff);transform:scale(1.1)}.cpm-b.go{box-shadow:0 0 14px 2px var(--ac,#c78bff)}
+@keyframes cpmPop{from{opacity:0;transform:scale(.3)}}
+.cpm-h{position:absolute;left:-20%;right:-20%;bottom:-70px;text-align:center;font-size:.72rem;color:#b9b4cc}
+.cpm-bub{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-height:34%;overflow:auto;padding:10px 12px;border-radius:14px;background:#241c36;border:1px solid #ffffff22;font-size:.78rem;line-height:1.4}
+.cpm-flip{perspective:900px;width:100%;aspect-ratio:3/4}.cpm-in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.cpm-flip.back .cpm-in{transform:rotateY(180deg)}.cpm-f,.cpm-bk{transition:visibility 0s .22s}.cpm-bk{visibility:hidden}.cpm-flip.back .cpm-bk{visibility:visible}.cpm-flip.back .cpm-f{visibility:hidden}.cpm-f,.cpm-bk{position:absolute;inset:0;backface-visibility:hidden}
+.cpm-bk{transform:rotateY(180deg);border-radius:16px;padding:12px;background:linear-gradient(155deg,#241c36,#14151b);border:2px solid #ffffff26;overflow:auto;color:#ece9f4;font-size:.78rem;line-height:1.4}
+.cpm-bk .yih{display:flex;justify-content:space-between;gap:8px;font-size:.95rem;padding-bottom:8px;border-bottom:1px solid #ffffff1c}.cpm-bk .yis{display:flex;gap:12px;padding:8px 0}
+.cpm-bk .yab{background:#ffffff0d;border-radius:10px;padding:8px;margin:7px 0}.cpm-bk .yab small{display:block;opacity:.72}.cpm-bk .yab p,.cpm-bk .yif{margin:4px 0 0}
+.cpm-bk .yhp,.cpm-bk .cp-vs{display:none}
+.cpm-use{display:block;width:100%;margin-top:7px;padding:9px;border:0;border-radius:9px;background:var(--ac,#9d74df);color:#140c20;font-weight:700}
+.cpm-use.off{opacity:.4}.cpm-red{background:#b8344a;color:#fff}.cpm-gh{background:#ffffff14;color:#f4f2ee}
+#cpm-pick{position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
+.cpm-pk{width:min(100%,420px);background:linear-gradient(155deg,#211d2b,#14151b);border:1px solid #ffffff1f;border-radius:18px;padding:16px;display:grid;gap:8px;color:#f4f2ee}
+.cpm-pk h3{margin:0}.cpm-pk p{margin:0 0 4px;font-size:.78rem;opacity:.7}
+.cpm-pk button{display:flex;gap:12px;align-items:center;text-align:left;padding:11px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0a;color:inherit}
+.cpm-pk button.on{border-color:var(--ac,#c78bff);background:#9d74df26}.cpm-pk i{font-style:normal;font-size:1.5rem}.cpm-pk small{display:block;opacity:.72;font-size:.72rem;margin-top:2px}
+.cpm-pk .cpm-pk-x{justify-content:center;background:transparent}`;
+document.head.append(css);
+})();
+
+/* ===== MENU COMO ABA (página de verdade, com a barra de baixo visível) ===== */
+(function(){
+if(window.__cpmenu)return;window.__cpmenu=1;
+const q=(s,r)=>(r||document).querySelector(s),D=document;
+const snd=()=>{try{return typeof SND!=="undefined"?!!SND.on:localStorage.getItem("colprimata_som")!=="0"}catch(e){return true}};
+const row=(k,ic,t,d)=>`<button class="cpmn-row" data-mk="${k}"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span><u>›</u></button>`;
+const tog=(k,ic,t,on,d)=>`<button class="cpmn-tg${on?" on":""}" data-mk="${k}"><i>${ic}</i><span><b>${t}</b><small>${d}</small></span><em></em></button>`;
+function page(){const st=(window.__cpmStyle&&window.__cpmStyle())||"Órbita";
+ return `<div class="cpmn-h"><h2>Menu</h2><p>Perfil, comunidade e preferências</p></div>
+ <h4>Conta e comunidade</h4>${row("p","👤","Perfil","Seu perfil, títulos e vitrine")}${row("onl","🌐","Online e comunidade","Jogadores, trocas, grupo e ranking")}
+ <h4>Preferências</h4>${tog("s",snd()?"🔊":"🔇","Som",snd(),snd()?"Ligado":"Desligado")}${tog("lite","⚡","Modo leve",!!window.cpLite,window.cpLite?"Animações reduzidas":"Animações completas")}${row("style","🎴","Estilo de combate",st+" · como agir com as cartas")}
+ <h4>Administração</h4>${row("a","🛠","Ajustes e painel ADM","Configurações avançadas do jogo")}
+ <small class="cpmn-c">Criado por Yrogerg</small>`}
+function mark(on){const nv=q(".nv");if(!nv)return;const b=q("[data-yu]",nv);if(!b)return;if(on){nv.querySelectorAll("button.on").forEach(x=>{x.classList.remove("on");x.dataset.cpmWas=1});b.classList.add("on")}else{b.classList.remove("on");nv.querySelectorAll("[data-cpm-was]").forEach(x=>{x.classList.add("on");delete x.dataset.cpmWas})}}
+function close(){const p=q("#cpmenu");if(p)p.remove();mark(0)}
+function open(){close();const nv=q(".nv"),p=D.createElement("div");p.id="cpmenu";
+ const z=nv?parseInt(getComputedStyle(nv).zIndex,10):NaN;p.style.zIndex=isFinite(z)?Math.max(1,z-1):8;p.style.bottom=(nv?nv.offsetHeight:64)+"px";
+ p.innerHTML=page();
+ p.onclick=e=>{const b=e.target.closest("[data-mk]");if(!b)return;const k=b.dataset.mk;
+  if(k==="s"){try{if(typeof SND!=="undefined")SND.toggle()}catch(x){}p.innerHTML=page();return}
+  if(k==="lite"){window.cpToggleLite&&window.cpToggleLite();setTimeout(()=>{if(q("#cpmenu"))p.innerHTML=page()},50);return}
+  if(k==="style"){const mb=D.createElement("button");mb.setAttribute("data-cpm-open","1");mb.hidden=true;p.append(mb);mb.click();mb.remove();return}
+  if(k==="rq"){close();window.cpRelOpen&&window.cpRelOpen();return}
+  if(k==="onl"){close();window.cpOpenOnlineHub&&window.cpOpenOnlineHub();return}
+  const t=D.getElementById(k==="p"?"cpchip":"gear");close();if(t)t.click();else if(k==="p")alert("Entre na conta para abrir o perfil.")};
+ D.body.append(p);mark(1)}
+D.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-yu]");if(t){const y=q("#yrm");if(y)y.remove();if(q("#cpmenu"))close();else open();return}
+ if(e.target.closest&&e.target.closest(".nv [data-t]"))close()},true);
+const css=D.createElement("style");css.textContent=`#cpmenu{position:fixed;left:0;right:0;top:0;overflow:auto;background:linear-gradient(170deg,#1c1830,#0d0d14 70%);padding:calc(env(safe-area-inset-top,0px) + 18px) 14px 18px;color:#f4f2ee}
+#cpmenu>*{max-width:520px;margin-left:auto;margin-right:auto}
+.cpmn-h h2{margin:0;font-size:1.5rem}.cpmn-h p{margin:2px 0 6px;font-size:.8rem;opacity:.65}
+#cpmenu h4{margin:18px auto 8px;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+.cpmn-row,.cpmn-tg{display:flex;align-items:center;gap:13px;width:100%;margin:0 auto 8px;padding:13px;border-radius:14px;border:1px solid #ffffff1a;background:#ffffff0b;color:inherit;text-align:left}
+.cpmn-row i,.cpmn-tg i{font-style:normal;font-size:1.5rem;width:34px;text-align:center}.cpmn-row span,.cpmn-tg span{flex:1}.cpmn-row b,.cpmn-tg b{display:block}
+.cpmn-row small,.cpmn-tg small{display:block;font-size:.72rem;opacity:.65;margin-top:2px}.cpmn-row u{text-decoration:none;opacity:.5;font-size:1.3rem}
+.cpmn-tg em{width:42px;height:24px;border-radius:12px;background:#ffffff26;position:relative;flex:none}.cpmn-tg em::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.cpmn-tg.on em{background:var(--ac,#9d74df)}.cpmn-tg.on em::after{left:21px}
+.cpmn-c{display:block;text-align:center;margin-top:18px;opacity:.5;font-size:.72rem}`;
+D.head.append(css);
+window.__cpmStyle=()=>{const m={orbita:"Órbita",verso:"Verso",giro:"Giro",classico:"Clássico"};try{return m[localStorage.getItem("cp_cardmode")]||"Órbita"}catch(e){return"Órbita"}};
+})();
+
 </script>
 </body>
 </html>
