@@ -14435,6 +14435,7 @@ function items(u){const B=BT,r=SEL&&SEL.r,it=[];
  u.ab.forEach((a,i)=>{const s=sk(u,i);it.push({id:"k"+i,ic:s.ic,lab:s.lab,lock:s.lock,why:s.why,glow:s.glow,sk:s})});
  if(MODE==="orbita")it.push({id:"info",ic:"ⓘ",lab:"Info"});
  return it}
+function radVars(u){try{const lv=u.lv==null?lvl(u.c):Math.min(u.lv,5),rad=cardRadius(lv);return `--card-rx:${rad.x.toFixed(2)}%;--card-ry:${rad.y.toFixed(2)}%`}catch(e){return""}}
 function cardH(u){const lv=u.lv==null?lvl(u.c):Math.min(u.lv,5),rad=cardRadius(lv);
  return `<div class="zu cpm-zu" style="--rc:${R[u.c.r][1]};--l:${lv};--card-rx:${rad.x.toFixed(2)}%;--card-ry:${rad.y.toFixed(2)}%">${card({...u.c,el:u.el!==undefined?u.el:u.c.el,el2:u.el!==undefined?u.el2:u.c.el2},"",0,0,"",u.lv)}${yhb(u)}</div>`}
 function ficha(u){let h="";try{yinf(u);const e=document.getElementById("yinf"),b=e&&q(".yib",e);if(b){const x=b.cloneNode(true);x.querySelectorAll("[data-yx]").forEach(n=>n.remove());h=x.innerHTML}if(e)e.remove();YU=null}catch(e){}
@@ -14451,7 +14452,7 @@ function build(u){rm();const it=items(u),o=document.createElement("div");o.id="c
  const info=it.some(x=>x.id==="info"),m=it.length-(info?1:0);
  const bt=ring?it.map((x,i)=>{const dg=i>=m?135:(m<=3?-135+i*90:-135+i*235/(m-1)),a=dg*Math.PI/180,L=Math.max(-14,Math.min(114,50+78*Math.cos(a))),T=Math.max(-12,Math.min(112,50+71*Math.sin(a))),z=it.length>7?50:60;
   return `<button class="cpm-b${x.cls?" "+x.cls:""}${x.lock?" off":""}${x.glow?" go":""}" data-cpa="${x.id}" data-why="${x.why||""}" style="left:${L.toFixed(1)}%;top:${T.toFixed(1)}%;width:${z}px;height:${z}px;margin:-${z/2}px 0 0 -${z/2}px"><span>${x.ic}</span><small>${x.lab}</small></button>`}).join(""):"";
- const mid=flip?`<div class="cpm-flip" id="cpm-fl"><div class="cpm-in"><div class="cpm-f">${cardH(u)}</div><div class="cpm-bk" id="cpm-bk">${back(u)}</div></div></div>`:cardH(u);
+ const mid=flip?`<div class="cpm-flip" id="cpm-fl" style="${radVars(u)}"><div class="cpm-in"><div class="cpm-f">${cardH(u)}</div><div class="cpm-bk" id="cpm-bk">${back(u)}</div></div></div>`:cardH(u);
  const hint=wide?"toque na carta para virar":flip?"toque numa habilidade · toque na carta para ver a ficha":"";
  o.innerHTML=`<span class="cpm-x">toque fora para fechar</span><div class="cpm-st${wide?" wide":""}">${mid}${bt}<div class="cpm-h">${hint}</div></div>${!flip&&ring?`<div class="cpm-bub" id="cpm-bub"><b>${u.c.n}</b> Toque num botão para ver · toque de novo para usar</div>`:""}`;
  flipEl=q("#cpm-fl",o);zb.appendChild(o);
@@ -14728,6 +14729,33 @@ html #zb>.zs .zrs .zu>.yhp span{font-size:8px!important;line-height:11px!importa
 #zb .zu .cp-battle-element-indicator.neutro{color:#e3e6ec;background:#2b303bf2;border-color:#aab3c2aa}
 #zb .zu.vt:has(.cp-battle-element-indicator.super),#zb .zu.vt:has(.cp-battle-element-indicator.super_duplo){box-shadow:0 0 0 2px #67f58b,0 0 14px #67f58b88!important}
 #zb .zu.vt:has(.cp-battle-element-indicator.fraco),#zb .zu.vt:has(.cp-battle-element-indicator.muito_fraco){box-shadow:0 0 0 2px #ff5268,0 0 14px #ff526888!important}
+</style>
+<style id="cp-ui-fix-v2">
+/* ===== Correções v2 · brilho preso à carta, verso (Verso) compacto e sem borda vazando ===== */
+/* 1) Brilho externo da carta (box-shadow) vazava por cima da barra de vida. Em batalha o brilho fica só dentro da carta
+      (o aro de cor/arco-íris e o brilho interno do SSS continuam) e a barra de vida é uma peça à parte, opaca e por cima. */
+html #zb .zu>.cd.cd,html #zb .zu>.cd.cd.cp-art-only.k8:not(.lock){box-shadow:none!important}
+html #zb .zu.cplow>.cd.cd{box-shadow:none!important;outline:2px solid #ff2a45b0;outline-offset:-2px}
+html #zb .zu>.yhp{z-index:35;background:#0b0b12!important}
+/* 2) No modo Verso, a classe "back" usada para virar a carta herdava o estilo de VERSO DE CARTA (borda roxa, cantos
+      arredondados fixos, losango e o texto "PRIMATA"). Isso formava a moldura que vazava nas cartas com fusão
+      e o "PRIMATA" cortado sobre o botão Atacar. Aqui o contêiner que vira fica "limpo". */
+.cpm-flip.back{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:block!important;overflow:visible!important;padding:0!important;font-size:inherit!important;color:inherit!important;text-shadow:none!important;filter:none!important}
+.cpm-flip.back::before,.cpm-flip.back::after{content:none!important;display:none!important}
+/* o verso acompanha o formato da carta (cartas com fusão ficam mais quadradas) */
+.cpm-bk{border-radius:var(--card-rx,16px) / var(--card-ry,16px);padding:14px}
+.cpm-bk .yih{font-size:.9rem}
+/* 3) Buffs/debuffs no verso: compactos. Tudo rola junto dentro da carta, não importa quantos efeitos haja. */
+.cpm-bk .yif{margin:6px 0 2px;font-size:.6rem;opacity:.7;letter-spacing:.06em;text-transform:uppercase}
+.cpm-bk .cpbf-fl h5{margin:5px 0 3px;font-size:.5rem}
+.cpm-bk .cpbf-fl .cpbf-row{grid-template-columns:20px minmax(0,1fr) auto;gap:6px;padding:4px 6px;margin-bottom:3px;border-radius:8px;border-width:1px}
+.cpm-bk .cpbf-ic{width:20px;height:20px;font-size:11px;border-width:1px}
+.cpm-bk .cpbf-tx b{gap:4px;font-size:.62rem}
+.cpm-bk .cpbf-tx em{font-size:.44rem;padding:1px 4px}
+.cpm-bk .cpbf-tx p{margin:1px 0 0;font-size:.54rem;line-height:1.2}
+.cpm-bk .cpbf-t{max-width:4.2em;font-size:.5rem;line-height:1.15;white-space:normal}
+/* Atacar fica sempre à vista, mesmo com muita coisa na ficha */
+.cpm-bk .cpm-red{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 10px #14151bee}
 </style>
 </body>
 </html>
