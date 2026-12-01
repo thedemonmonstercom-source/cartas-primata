@@ -634,7 +634,7 @@ body.nofr .wl,body.nofr .dl{visibility:hidden}
 .fxst{background:radial-gradient(circle,#fff 18%,var(--c) 52%,transparent 72%);clip-path:polygon(50% 0,60% 36%,100% 50%,60% 64%,50% 100%,40% 64%,0 50%,40% 36%)}
 .fxgh>.zu{pointer-events:none}
 /* brilho parado nas cartas raras em campo */
-.zu[data-r="5"]::after,.zu[data-r="6"]::after,.zu[data-r="7"]::after,.zu[data-r="8"]::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 12px var(--rc);animation:zgl 1.8s ease-in-out infinite alternate}
+.zu[data-r="5"]::after,.zu[data-r="6"]::after,.zu[data-r="7"]::after,.zu[data-r="8"]::after{content:"";position:absolute;inset:0 0 auto 0;height:auto;aspect-ratio:3/4;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 12px var(--rc);animation:zgl 1.8s ease-in-out infinite alternate}
 .zu[data-r="8"]::after{box-shadow:inset 0 0 16px #ff4fd8,inset 0 0 28px #4fd8ff}
 @keyframes zgl{from{opacity:.35}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.zu[data-r]::after{animation:none}}
@@ -14429,31 +14429,34 @@ function sk(u,i){const B=BT,a=u.ab[i],ch=u.chg&&u.chg[i],pend=!!(a.chargeMode&&c
 function items(u){const B=BT,r=SEL&&SEL.r,it=[];
  if(r){const s=cur_(B),emp=s.f.includes(null),sw=!!(B.o&&B.o.r6&&!emp);
   it.push(sw?{id:"swap",ic:"🔁",lab:"Trocar",lock:!B.ac,why:"Sem ações"}:{id:"place",ic:"⬇",lab:"Em campo",lock:!(emp&&B.ac),why:emp?"Sem ações":"Campo cheio"});
-  it.push({id:"info",ic:"ⓘ",lab:"Info"});return it}
+  if(MODE==="orbita")it.push({id:"info",ic:"ⓘ",lab:"Info"});return it}
  const fo=tg_(B).length>0;
  it.push({id:"atk",ic:"⚔",lab:"Atacar",cls:"atk",lock:!!(u.u||!fo||!B.ac),why:u.u?"Esta carta já agiu":!fo?"Sem alvo para atacar":"Sem ações"});
  u.ab.forEach((a,i)=>{const s=sk(u,i);it.push({id:"k"+i,ic:s.ic,lab:s.lab,lock:s.lock,why:s.why,glow:s.glow,sk:s})});
  if(MODE==="orbita")it.push({id:"info",ic:"ⓘ",lab:"Info"});
  return it}
-function radVars(u){try{const lv=u.lv==null?lvl(u.c):Math.min(u.lv,5),rad=cardRadius(lv);return `--card-rx:${rad.x.toFixed(2)}%;--card-ry:${rad.y.toFixed(2)}%`}catch(e){return""}}
 function cardH(u){const lv=u.lv==null?lvl(u.c):Math.min(u.lv,5),rad=cardRadius(lv);
  return `<div class="zu cpm-zu" style="--rc:${R[u.c.r][1]};--l:${lv};--card-rx:${rad.x.toFixed(2)}%;--card-ry:${rad.y.toFixed(2)}%">${card({...u.c,el:u.el!==undefined?u.el:u.c.el,el2:u.el!==undefined?u.el2:u.c.el2},"",0,0,"",u.lv)}${yhb(u)}</div>`}
 function ficha(u){let h="";try{yinf(u);const e=document.getElementById("yinf"),b=e&&q(".yib",e);if(b){const x=b.cloneNode(true);x.querySelectorAll("[data-yx]").forEach(n=>n.remove());h=x.innerHTML}if(e)e.remove();YU=null}catch(e){}
  return h||`<b>${u.c.n}</b>`}
 function useBtn(i,s){return `<button class="cpm-use${s.lock?" off":""}" data-cpa="use:${i}" data-why="${s.why}">${s.use}</button>`}
+const FB='<button class="cpm-use cpm-gh cpm-vb" data-cpa="flip">↩ Voltar à carta</button>';
+/* Elementos da carta (do Info) sobem para antes das habilidades; o confronto contra o rival fica no fim. */
+function vsMove(d){const vs=d.querySelector(".cp-vs");if(!vs)return;const k=[...vs.children],i=k.findIndex((n,j)=>j>0&&n.tagName==="H4"),head=i<0?k:k.slice(0,i),w=document.createElement("div");w.className="cp-vs cpm-els";head.forEach(n=>w.appendChild(n));const f=d.querySelector(".yab");if(f)f.before(w);else vs.before(w);if(!vs.children.length)vs.remove()}
 function back(u,only){const d=document.createElement("div");d.innerHTML=ficha(u);const ab=[...d.querySelectorAll(".yab")];
+ if(SEL&&SEL.r){const p=items(u).find(x=>x.id==="place"||x.id==="swap");vsMove(d);return FB+d.innerHTML+(p?`<button class="cpm-use cpm-red${p.lock?" off":""}" data-cpa="${p.id}" data-why="${p.why||""}">${p.ic} ${p.lab}</button>`:"")}
  u.ab.forEach((a,i)=>{if(ab[i])ab[i].insertAdjacentHTML("beforeend",useBtn(i,sk(u,i)))});
  if(only!=null&&ab[only]){return ab[only].outerHTML+`<button class="cpm-use cpm-gh" data-cpa="flip">↩ Ver a ficha completa</button>`}
- const atk=items(u)[0];
- return d.innerHTML+(atk&&atk.id==="atk"?`<button class="cpm-use cpm-red${atk.lock?" off":""}" data-cpa="atk" data-why="${atk.why}">⚔ Atacar · 1 ação</button>`:"")}
+ const atk=items(u)[0];vsMove(d);
+ return FB+d.innerHTML+(atk&&atk.id==="atk"?`<button class="cpm-use cpm-red${atk.lock?" off":""}" data-cpa="atk" data-why="${atk.why}">⚔ Atacar · 1 ação</button>`:"")}
 function rm(){const o=q("#cpm");if(o)o.remove();flipEl=null;pick=-1}
 function build(u){rm();const it=items(u),o=document.createElement("div");o.id="cpm";o.dataset.cpu=u.id;o.dataset.cpk=MODE;
- const reserve=!!(SEL&&SEL.r),flip=!reserve&&MODE!=="orbita",ring=reserve||MODE!=="verso",wide=!reserve&&MODE==="verso";
+ const reserve=!!(SEL&&SEL.r),flip=MODE!=="orbita",ring=MODE!=="verso",wide=MODE==="verso";
  const info=it.some(x=>x.id==="info"),m=it.length-(info?1:0);
  const bt=ring?it.map((x,i)=>{const dg=i>=m?135:(m<=3?-135+i*90:-135+i*235/(m-1)),a=dg*Math.PI/180,L=Math.max(-14,Math.min(114,50+78*Math.cos(a))),T=Math.max(-12,Math.min(112,50+71*Math.sin(a))),z=it.length>7?50:60;
   return `<button class="cpm-b${x.cls?" "+x.cls:""}${x.lock?" off":""}${x.glow?" go":""}" data-cpa="${x.id}" data-why="${x.why||""}" style="left:${L.toFixed(1)}%;top:${T.toFixed(1)}%;width:${z}px;height:${z}px;margin:-${z/2}px 0 0 -${z/2}px"><span>${x.ic}</span><small>${x.lab}</small></button>`}).join(""):"";
- const mid=flip?`<div class="cpm-flip" id="cpm-fl" style="${radVars(u)}"><div class="cpm-in"><div class="cpm-f">${cardH(u)}</div><div class="cpm-bk" id="cpm-bk">${back(u)}</div></div></div>`:cardH(u);
- const hint=wide?"toque na carta para virar":flip?"toque numa habilidade · toque na carta para ver a ficha":"";
+ const mid=flip?`<div class="cpm-flip" id="cpm-fl"><div class="cpm-in"><div class="cpm-f">${cardH(u)}</div><div class="cpm-bk" id="cpm-bk">${back(u)}</div></div></div>`:cardH(u);
+ const hint=wide?"toque na carta para virar":flip&&reserve?"toque na carta para ver a ficha":flip?"toque numa habilidade · toque na carta para ver a ficha":"";
  o.innerHTML=`<span class="cpm-x">toque fora para fechar</span><div class="cpm-st${wide?" wide":""}">${mid}${bt}<div class="cpm-h">${hint}</div></div>${!flip&&ring?`<div class="cpm-bub" id="cpm-bub"><b>${u.c.n}</b> Toque num botão para ver · toque de novo para usar</div>`:""}`;
  flipEl=q("#cpm-fl",o);zb.appendChild(o);
  o.onclick=e=>ck(e,u,o)}
@@ -14548,7 +14551,17 @@ html[data-cpm]:not([data-cpm="classico"]) #zb:has(.zpl[data-z="draw"]) .zc .bt[d
 .cpm-bk{transform:rotateY(180deg);border-radius:16px;padding:12px;background:linear-gradient(155deg,#241c36,#14151b);border:2px solid #ffffff26;overflow:auto;color:#ece9f4;font-size:.78rem;line-height:1.4}
 .cpm-bk .yih{display:flex;justify-content:space-between;gap:8px;font-size:.95rem;padding-bottom:8px;border-bottom:1px solid #ffffff1c}.cpm-bk .yis{display:flex;gap:12px;padding:8px 0}
 .cpm-bk .yab{background:#ffffff0d;border-radius:10px;padding:8px;margin:7px 0}.cpm-bk .yab small{display:block;opacity:.72}.cpm-bk .yab p,.cpm-bk .yif{margin:4px 0 0}
-.cpm-bk .yhp,.cpm-bk .cp-vs{display:none}
+.cpm-bk .yhp{display:none}
+.cpm-bk .cp-vs{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff22;font-size:.72rem}.cpm-bk .cp-vs h4{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:2px 0 6px;font-size:.74rem;letter-spacing:.04em}.cpm-bk .cp-vs.cpm-els{margin:8px 0;padding:8px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08}.cpm-bk .cp-vsr{padding:5px 0;font-size:.7rem}.cpm-bk .cp-el-preview{margin:6px 0 2px;font-size:.7rem}
+/* elementos compactos no verso: mesmas informações, menos espaço */
+.cpm-bk .cp-el-chip{padding:1px 6px;font-size:.6rem}
+.cpm-bk .cp-vs.cpm-els{margin:6px 0;padding:6px 8px;border-radius:9px}
+.cpm-bk .cpm-els h4{margin:0 0 3px;gap:3px;font-size:.64rem}
+.cpm-bk .cpm-els .cp-el-preview{margin:0;padding:0;border:0;background:none;font-size:.6rem;line-height:1.35}
+.cpm-bk .cpm-els .cp-el-preview>div{display:none}
+.cpm-bk .cpm-els .cp-el-preview small{margin:0;opacity:.85}
+.cpm-bk .cp-vs{margin-top:6px;padding-top:6px}.cpm-bk .cp-vsr{gap:4px;padding:3px 0;font-size:.62rem}.cpm-bk .cp-vsr b{padding:1px 6px}
+.cpm-bk .cpm-vb{position:sticky;top:0;z-index:3;width:fit-content;margin:0 0 8px auto;padding:5px 12px;font-size:.68rem;box-shadow:0 2px 8px #000a}
 .cpm-use{display:block;width:100%;margin-top:7px;padding:9px;border:0;border-radius:9px;background:var(--ac,#9d74df);color:#140c20;font-weight:700}
 .cpm-use.off{opacity:.4}.cpm-red{background:#b8344a;color:#fff}.cpm-gh{background:#ffffff14;color:#f4f2ee}
 #cpm-pick{position:fixed;inset:0;z-index:9999;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -14718,6 +14731,16 @@ html #zb>.zs .zrs .zu>.yhp span{font-size:8px!important;line-height:11px!importa
 .cpbf-t{font-size:.7rem;font-weight:800;color:#e8eaf6;text-align:right;white-space:nowrap}
 .cpbf-fl h5{margin:10px 0 5px;font-size:.6rem;letter-spacing:.12em;color:#a9acc4}.cpbf-fl .cpbf-row{margin-bottom:6px}.cpbf-fl .cpbf-row .cpbf-tx p{text-align:left}
 @keyframes cpbfi{from{opacity:0}to{opacity:1}}@keyframes cpbfu{from{transform:translateY(24px)}to{transform:none}}
+/* Verso da carta (modo virar): buffs/debuffs mais compactos, com todas as informações */
+.yib .cpbf-fl h5{margin:6px 0 3px;font-size:.54rem}
+.yib .cpbf-fl .cpbf-row{grid-template-columns:26px 1fr auto;gap:7px;padding:6px 8px;border-radius:11px;margin-bottom:4px}
+.yib .cpbf-ic{width:26px;height:26px;font-size:13px;border-width:1.2px}
+.yib .cpbf-tx b{font-size:.76rem;gap:5px}
+.yib .cpbf-tx em{font-size:.48rem;padding:1px 5px}
+.yib .cpbf-tx p{margin:1px 0 0;font-size:.64rem;line-height:1.25}
+.yib .cpbf-t{font-size:.6rem;line-height:1.2;white-space:normal;max-width:4.6em}
+/* Modo virar: a classe .back do contêiner não deve desenhar o "PRIMATA"/losango de costas de carta por cima do verso */
+.cpm-flip.back::before,.cpm-flip.back::after{content:none!important;display:none!important}
 </style>
 <style id="cp-battle-element-ui">
 /* ===== Vantagem elemental · selo legível embaixo da carta inimiga (seta + multiplicador) + contorno de cor ===== */
@@ -14729,33 +14752,6 @@ html #zb>.zs .zrs .zu>.yhp span{font-size:8px!important;line-height:11px!importa
 #zb .zu .cp-battle-element-indicator.neutro{color:#e3e6ec;background:#2b303bf2;border-color:#aab3c2aa}
 #zb .zu.vt:has(.cp-battle-element-indicator.super),#zb .zu.vt:has(.cp-battle-element-indicator.super_duplo){box-shadow:0 0 0 2px #67f58b,0 0 14px #67f58b88!important}
 #zb .zu.vt:has(.cp-battle-element-indicator.fraco),#zb .zu.vt:has(.cp-battle-element-indicator.muito_fraco){box-shadow:0 0 0 2px #ff5268,0 0 14px #ff526888!important}
-</style>
-<style id="cp-ui-fix-v2">
-/* ===== Correções v2 · brilho preso à carta, verso (Verso) compacto e sem borda vazando ===== */
-/* 1) Brilho externo da carta (box-shadow) vazava por cima da barra de vida. Em batalha o brilho fica só dentro da carta
-      (o aro de cor/arco-íris e o brilho interno do SSS continuam) e a barra de vida é uma peça à parte, opaca e por cima. */
-html #zb .zu>.cd.cd,html #zb .zu>.cd.cd.cp-art-only.k8:not(.lock){box-shadow:none!important}
-html #zb .zu.cplow>.cd.cd{box-shadow:none!important;outline:2px solid #ff2a45b0;outline-offset:-2px}
-html #zb .zu>.yhp{z-index:35;background:#0b0b12!important}
-/* 2) No modo Verso, a classe "back" usada para virar a carta herdava o estilo de VERSO DE CARTA (borda roxa, cantos
-      arredondados fixos, losango e o texto "PRIMATA"). Isso formava a moldura que vazava nas cartas com fusão
-      e o "PRIMATA" cortado sobre o botão Atacar. Aqui o contêiner que vira fica "limpo". */
-.cpm-flip.back{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;display:block!important;overflow:visible!important;padding:0!important;font-size:inherit!important;color:inherit!important;text-shadow:none!important;filter:none!important}
-.cpm-flip.back::before,.cpm-flip.back::after{content:none!important;display:none!important}
-/* o verso acompanha o formato da carta (cartas com fusão ficam mais quadradas) */
-.cpm-bk{border-radius:var(--card-rx,16px) / var(--card-ry,16px);padding:14px}
-.cpm-bk .yih{font-size:.9rem}
-/* 3) Buffs/debuffs no verso: compactos. Tudo rola junto dentro da carta, não importa quantos efeitos haja. */
-.cpm-bk .yif{margin:6px 0 2px;font-size:.6rem;opacity:.7;letter-spacing:.06em;text-transform:uppercase}
-.cpm-bk .cpbf-fl h5{margin:5px 0 3px;font-size:.5rem}
-.cpm-bk .cpbf-fl .cpbf-row{grid-template-columns:20px minmax(0,1fr) auto;gap:6px;padding:4px 6px;margin-bottom:3px;border-radius:8px;border-width:1px}
-.cpm-bk .cpbf-ic{width:20px;height:20px;font-size:11px;border-width:1px}
-.cpm-bk .cpbf-tx b{gap:4px;font-size:.62rem}
-.cpm-bk .cpbf-tx em{font-size:.44rem;padding:1px 4px}
-.cpm-bk .cpbf-tx p{margin:1px 0 0;font-size:.54rem;line-height:1.2}
-.cpm-bk .cpbf-t{max-width:4.2em;font-size:.5rem;line-height:1.15;white-space:normal}
-/* Atacar fica sempre à vista, mesmo com muita coisa na ficha */
-.cpm-bk .cpm-red{position:sticky;bottom:0;z-index:3;box-shadow:0 -6px 10px #14151bee}
 </style>
 </body>
 </html>
