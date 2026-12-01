@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>try{var __m=localStorage.getItem("cp_cardmode");document.documentElement.dataset.cpm=/^(orbita|verso|giro|classico)$/.test(__m)?__m:"orbita"}catch(e){document.documentElement.dataset.cpm="orbita"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#161618">
 <meta name="application-version" content="1.3.13">
@@ -2792,7 +2793,7 @@ const T=(f,a,d,ty,v,f2)=>{const c=ok();if(!c)return;const o=c.createOscillator()
 const N=(a,d,v,fq,q)=>{const c=ok();if(!c)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(RND()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=fq;f.Q.value=q||.8;g.gain.value=v;s.connect(f);f.connect(g);g.connect(G);s.start(c.currentTime+a)};
 const mf=m=>440*Math.pow(2,(m-69)/12),CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],AP=[0,1,2,1,0,2,1,2];
 const sch=()=>{const c=ok();if(!c||!mv)return;while(nx<c.currentTime+1.2){const ch=CH[(st>>3)%4],i=st%8,s=Math.max(nx,c.currentTime),o=c.createOscillator(),g=c.createGain();o.frequency.value=mf(ch[AP[i]]+(i%4==3?12:0));g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.09,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.5);o.connect(g);g.connect(M);o.start(s);o.stop(s+.55);if(!i){const p=c.createOscillator(),q=c.createGain();p.type="triangle";p.frequency.value=mf(ch[0]-12);q.gain.setValueAtTime(.0001,s);q.gain.exponentialRampToValueAtTime(.08,s+.3);q.gain.exponentialRampToValueAtTime(.0001,s+3.6);p.connect(q);q.connect(M);p.start(s);p.stop(s+3.7)}nx=s+.46;st++}};
-const mus=()=>{if(inBattle()){mstop();return}if(mv||!on||!cf("musica")||!ok())return;if(A&&M){M.gain.cancelScheduledValues(A.currentTime);M.gain.setTargetAtTime(.5,A.currentTime,.035)}mv=1;nx=0;sch();tm=setInterval(sch,400)};
+const mus=()=>{if(inBattle()){mstop();return}if(mv||!on||window.cpLite||!cf("musica")||!ok())return;if(A&&M){M.gain.cancelScheduledValues(A.currentTime);M.gain.setTargetAtTime(.5,A.currentTime,.035)}mv=1;nx=0;sch();tm=setInterval(sch,400)};
 const mstop=()=>{mv=0;clearInterval(tm);tm=0;if(A&&M){try{M.gain.cancelScheduledValues(A.currentTime);M.gain.setTargetAtTime(.0001,A.currentTime,.025)}catch(e){}}};
 const api0={};
 const NS=(a,d,v,f1,f2,q,ty)=>{const c=ok();if(!c)return;const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(RND()*2-1)*Math.pow(1-i/n,1.5);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t0=c.currentTime+a;s.buffer=b;f.type=ty||"bandpass";f.Q.value=q||1;f.frequency.setValueAtTime(f1,t0);f.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.value=v;s.connect(f);f.connect(g);g.connect(G);s.start(t0)};
@@ -2910,7 +2911,7 @@ addEventListener("pointerdown",()=>api.start(),{capture:true});
 addEventListener("touchstart",()=>api.start(),{passive:true,capture:true});
 addEventListener("keydown",()=>api.start(),{capture:true});
 // vigia: se a música de fundo parar (contexto suspenso/interrompido/fechado, volta de batalha), religa sozinha
-setInterval(()=>{try{if(!on||!cf("musica"))return;if(A&&A.state==="closed"){A=G=M=null;mv=0;clearInterval(tm);tm=0}if(inBattle()){if(mv)mstop();return}if(document.hidden)return;if(A&&A.state!=="running"&&A.resume)A.resume().catch(()=>{});if(!mv)mus();else if(!tm)tm=setInterval(sch,400)}catch(e){}},2500);
+setInterval(()=>{try{if(window.cpLite){if(mv)mstop();return}if(!on||!cf("musica"))return;if(A&&A.state==="closed"){A=G=M=null;mv=0;clearInterval(tm);tm=0}if(inBattle()){if(mv)mstop();return}if(document.hidden)return;if(A&&A.state!=="running"&&A.resume)A.resume().catch(()=>{});if(!mv)mus();else if(!tm)tm=setInterval(sch,400)}catch(e){}},2500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&on){try{if(A&&A.state!=="running")A.resume();if(!A||!mv)api.start()}catch(e){}}});
 document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("button,.bt,.tab,[data-t]"))api.click()},true);
 /* O controle flutuante foi removido; o som continua acessível pelo Menu. */
@@ -3256,7 +3257,7 @@ html #zb .zq.on.shl{box-shadow:0 0 0 2px var(--ac),0 0 14px #5cc8ff66!important;
  */
 
 (function(){
-var ABERTURA=!(function(){try{return sessionStorage.cpad!=null||sessionStorage.cptab!=null}catch(e){return 0}})(),CHANCE=.8; // ABERTURA=false desliga · CHANCE menor = cartas raras saem menos (1 = todas iguais)
+var ABERTURA=!(function(){try{return sessionStorage.cpad!=null||sessionStorage.cptab!=null}catch(e){return 0}})()&&!(function(){try{var p=JSON.parse(localStorage.getItem("cp_ui_prefs")||"{}");return !!(p.lite||p.reduce)}catch(e){return 0}})(),CHANCE=.8; // ABERTURA=false desliga · CHANCE menor = cartas raras saem menos (1 = todas iguais)
 var el=document.getElementById('intro');
 if(!el)return;
 function rm(){el.remove();var s=document.getElementById('ix-css');if(s)s.remove()}
@@ -5390,8 +5391,8 @@ function cpBattleSelectionBadge(target,isEnemy,isActive,B){
   const value=String(Math.round(m*100)/100).replace(".",",");
   const state=result.estado||"neutro";
   const label=m>1.05?"Vantagem elemental":m<.95?"Fraqueza elemental":"Dano neutro";
-  const sign=m>1.05?(m>=1.95?"++":"+"):m<.95?(m<=.55?"−−":"−"):"=";
-  return `<span class="cp-battle-element-indicator ${state}" title="${label} · multiplicador ×${value}" aria-label="${label}, multiplicador ${value}">${sign}</span>`;
+  const sign=m>1.05?(m>=1.95?"▲▲":"▲"):m<.95?(m<=.55?"▼▼":"▼"):"=";
+  return `<span class="cp-battle-element-indicator ${state}" title="${label} · multiplicador ×${value}" aria-label="${label}, multiplicador ${value}"><b>${sign}</b><i>×${value}</i></span>`;
  }catch(error){console.warn("Prévia elemental da batalha",error);return""}
 }
 const zu=(u,en,act)=>{if(!u)return'<div class="zu ze"></div>';const lv=u.lv==null?lvl(u.c):Math.min(u.lv,5),rad=cardRadius(lv),B=BT,q=SEL&&SEL.q&&SEL.q[0],sk=SEL&&SEL.m==="s"&&SEL.u&&SEL.u.ab&&SEL.u.ab[SEL.i],skEnemy=sk&&sk.ef.some(e=>["e","E","r","w","x","T"].includes(e.a)),skAll=sk&&sk.ef.some(e=>["E","T"].includes(e.a)),skChosen=SEL&&SEL.g&&SEL.g.e,skillPreview=!!(SEL&&SEL.preview&&skEnemy&&(!skChosen||skAll||skChosen.id===u.id)),v=act&&SEL&&(en?SEL.m=="a"||q=="e"||skillPreview: q=="a"),kf=n=>n>999?(n/1e3).toFixed(1).replace(".",",").replace(",0","")+"k":n,pc=Math.max(0,Math.min(100,Math.round(u.hp/u.mx*100))),ic=ico(u).trim(),seal=cpBattleSelectionBadge(u,en,act,B);
@@ -5502,7 +5503,7 @@ function zendG(B){fxEnd(B);const me=B.v,win=B.w>=0&&B.tm[me]==B.w,vs=B.p.filter(
  zb.innerHTML=`<div class="zres"><h2>${B.w<0?"Empate":win?"Vitória!":"Derrota"}</h2>${B.w<0?"":`<p class="zrw">${win?(vs.length>1?"Seu time venceu":"Você venceu"):"Venceu: "+vs.map(s=>s.n).join(" e ")}</p>`}<div class="two"><button class="bt gh" data-z="close">Voltar</button></div></div>`}
 // layout da mesa: 2x2 → inimigos em cima e seu time embaixo · todos contra todos → você embaixo e os outros à esquerda, em cima e à direita
 function zg(B,me,pn){const N=B.p.length,T=B.tm,two=N==4&&T[0]==T[2],oth=[...Array(N).keys()].map(k=>(me+k)%N).slice(1),
- seat=i=>{const x=B.p[i],mine=i==me,al=!mine&&T[i]==T[me],en=!mine&&!al;return`<div class="zq${i==B.t?" on":""}${B.shl>0?" shl":""}${x.life<1?" ko":""}${mine?" me":""}"><div class="zqh"><b>${x.n}${al?" 🤝":""}</b><span class="zl" data-lf="${mine?"A":"E"}">${hrt(x.life)}</span>${B.o&&B.o.r6?"":`<small data-dkr="${mine?"A":"E"}">🂠 ${x.dk.length}</small>`}${window.relHud?relHud(B,i):""}</div>${en?"":tribeStatus(x)}${zs(x,en)}</div>`},
+ seat=i=>{const x=B.p[i],mine=i==me,al=!mine&&T[i]==T[me],en=!mine&&!al;return`<div data-seat="${i}" class="zq${i==B.t?" on":""}${B.shl>0?" shl":""}${x.life<1?" ko":""}${mine?" me":""}"><div class="zqh"><b>${x.n}${al?" 🤝":""}</b><span class="zl" data-lf="${mine?"A":"E"}">${hrt(x.life)}</span>${B.o&&B.o.r6?"":`<small data-dkr="${mine?"A":"E"}">🂠 ${x.dk.length}</small>`}${window.relHud?relHud(B,i):""}</div>${en?"":tribeStatus(x)}${zs(x,en)}</div>`},
  lgp=`<p class="zlog">Turno ${B.n}/${MAXT}${B.shl>0?" · 🛡 Escudo de abertura":""}<br>${B.log.slice(-2).join("<br>")||"&nbsp;"}</p>`;
  const body=two?(()=>{const en=oth.filter(i=>T[i]!=T[me]),al=oth.find(i=>T[i]==T[me]);return`<div class="zqm t2"><div class="zqp">${en.map(seat).join("")}</div>${lgp}<div class="zqp b">${seat(me)}${seat(al)}</div></div>`})()
  :`<div class="zqm n${N}"><div class="zqt">${N==4?seat(oth[1]):""}</div><div class="zql">${seat(oth[0])}</div><div class="zqc">${lgp}</div><div class="zqr">${seat(oth[N-2])}</div><div class="zqb">${seat(me)}</div></div>`;
@@ -7035,13 +7036,19 @@ function onlineHub(){
  const me=stats();
  modal(`<div class="cp-hub-heading"><div><small>COMUNIDADE</small><h3>Online</h3></div><button class="cp-hub-close" data-a="px" aria-label="Fechar">✕</button></div><button class="cpx-me" data-a="me">${av(ME.f,ME.n)}<span><b>${esc(ME.n)}</b><small>Ver meu perfil</small></span><em>🏆 ${me.tp}</em></button><div class="cp-online-grid"><button class="cpx-big" data-a="pj"><span class="cp-hub-icon">⚔️</span><span><b>Jogadores</b><small>Duelar e trocar cartas</small></span>${pending?`<em class="hot">${pending} nova${pending>1?"s":""}</em>`:"<i>›</i>"}</button><div class="cpx-duo"><button class="cpx-sq t-g" data-a="mz"><span>🎴</span><b>Em grupo</b><small>2×2 ou todos contra todos</small></button><button class="cpx-sq t-r" data-a="rnk"><span>🏆</span><b>Ranking</b><small>Temporada da semana</small></button></div><button class="cpx-wide" data-cp-openwish="1"><span>⭐</span><b>Minha lista de desejos</b><i>›</i></button></div>`);
 }
-function cpxNav(a){const n=TIN.filter(t=>t.s=="p").length,t=[["me","👤","Eu"],["pj","⚔️","Jogadores"],["mz","🎴","Grupo"],["rnk","🏆","Ranking"]];return `<nav class="cpx-nav">${t.map(x=>`<button data-a="${x[0]}" class="${x[0]==a?"on":""}"><span>${x[1]}</span>${x[2]}${x[0]=="pj"&&n?`<em>${n}</em>`:""}</button>`).join("")}</nav>`}
-new MutationObserver(()=>{const b=document.querySelector("#cpm .pbx");if(!b||b.querySelector(".cpx-nav"))return;const t=b.textContent;let a="";if(b.querySelector(".cpx-hero"))a="me";else if(b.querySelector(".cp-pl-head"))a="pj";else if(b.querySelector('[data-a="mzc"]'))a="mz";else if(/Ranking Primata/.test(t))a="rnk";if(a)b.insertAdjacentHTML("afterbegin",cpxNav(a))}).observe(document.body,{childList:true,subtree:true});
+function cpxNav(a){const n=TIN.filter(t=>t.s=="p").length,t=[["pj","⚔️","Jogadores"],["mz","🎴","Grupo"],["rnk","🏆","Ranking"]];return `<nav class="cpx-nav">${t.map(x=>`<button data-a="${x[0]}" class="${x[0]==a?"on":""}"><span>${x[1]}</span>${x[2]}${x[0]=="pj"&&n?`<em>${n}</em>`:""}</button>`).join("")}</nav>`}
+new MutationObserver(()=>{const b=document.querySelector("#cpm .pbx");if(!b||b.querySelector(".cpx-nav"))return;const t=b.textContent;let a="";if(b.querySelector(".cpx-hero"))return;else if(b.querySelector(".cp-pl-head"))a="pj";else if(b.querySelector('[data-a="mzc"]'))a="mz";else if(/Ranking Primata/.test(t))a="rnk";if(a)b.insertAdjacentHTML("afterbegin",cpxNav(a))}).observe(document.body,{childList:true,subtree:true});
 window.cpOpenOnlineHub=function(){jogadores()};
 function perfil(){const s=stats();
  const pend=TIN.filter(t=>t.s=="p").length;
  modal(`<div class="cp-hub-heading"><div><small>MINHA CONTA</small><h3>Meu perfil</h3></div><button class="cp-hub-close" data-a="px" aria-label="Fechar">✕</button></div><section class="cpx-hero"><button class="cxpav cpx-av" data-a="pf" aria-label="Trocar foto">${av(ME.f,ME.n)}</button><div class="cpx-who"><b data-a="pn">${esc(ME.n)} ✎</b><span class="cpx-tp">🏆 ${s.tp}</span></div></section><section class="cpx-card">${window.cpProfileMeta?window.cpProfileMeta(s.title,s.showcase):""}<button class="cp-profile-edit" data-a="ach">🏅 Títulos e vitrine</button></section><div class="cxpg cpx-stats"><div><b>${s.w}</b>vitórias</div><div><b>${s.l}</b>derrotas</div><div><b>${s.nc}/${s.tot}</b>cartas</div><div><b>${s.ow}–${s.ol}</b>duelos</div></div><div class="cpx-tiles"><button class="cpx-tile" data-cp-openwish="1"><span>⭐</span><b>Desejos</b></button><button class="cpx-tile" data-a="yr"><span>📊</span><b>Retrospectiva</b></button></div><button class="cp-profile-logout" data-a="out">Sair da conta</button>`)}
 function pickFoto(){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{const x=i.files[0];if(!x)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const q=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,96,96);ME.f=c.toDataURL("image/jpeg",.72);pubPerfil().then(()=>{chip();perfil()})};im.src=URL.createObjectURL(x)};i.click()}
+// FOTO NA BATALHA: usa a MESMA foto de perfil da aba Online (campo "f" de perfis/{uid}). Cache da sessão; cada jogador é buscado só 1 vez.
+window.cpPhoto=(()=>{const C={},Q={},ok=f=>typeof f==="string"&&/^data:image\/jpeg;base64,[\w+\/=]+$/.test(f);
+return{uid:()=>U&&U.uid||"",
+get(uid){if(!uid)return"";if(U&&uid===U.uid)return ok(ME.f)?ME.f:"";return C[uid]},
+load(uids,cb){const need=uids.filter(u=>u&&!(u in C)&&!(U&&u===U.uid));if(!need.length){cb&&cb();return}
+Promise.all(need.map(u=>Q[u]||(Q[u]=getDoc(doc(db,"perfis",u)).then(s=>{const f=s.exists()?s.data().f:"";C[u]=ok(f)?f:""}).catch(()=>{C[u]=""}).finally(()=>{delete Q[u]})))).then(()=>{cb&&cb()})}}})();
 function rename(){const n=prompt("Seu apelido:",ME.n);if(n&&n.trim()){ME.n=n.trim().slice(0,20);pubPerfil().then(()=>{chip();perfil()})}}
 function sair(){confirm("Sair da conta de "+ME.n+"?")&&pushSave().then(()=>A.signOut(au)).then(()=>location.reload())}
 const seasonScore=(p,id)=>p.sId===id?Math.max(0,+p.sPts||0):p.pId===id?Math.max(0,+p.pPts||0):0,
@@ -7320,7 +7327,7 @@ function mzBegin(id,d){let sd=d.st.map(u=>({n:d.j[u]&&d.j[u].n||"?",u:prs(d.j[u]
  const m=d.mods||{},prev={vidaMult:CONFIG.vidaMult,acoes:CONFIG.acoes,acaoIni:CONFIG.acaoIni,danoMult:CONFIG.danoMult};
  if(m.noFus)sd=sd.map(x=>({...x,u:x.u.map(y=>({...y,lv:0}))})); /* "sem fusões": cartas no nível base para todos */
  if(m.hp2)CONFIG.vidaMult=Math.max(.1,(+CONFIG.vidaMult||1)*2);if(m.act3){CONFIG.acoes=3;CONFIG.acaoIni=3}if(m.doubleDamage)CONFIG.danoMult=(+CONFIG.danoMult||1)*2;
- window.LV={id,me:d.st.indexOf(U.uid),qn:0,q:[],d:0,rr:prng(+d.sd||1),sd:+d.sd||1,g:1,lt:Date.now(),mods:m,prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();
+ window.LV={id,me:d.st.indexOf(U.uid),uids:d.st.slice(),qn:0,q:[],d:0,rr:prng(+d.sd||1),sd:+d.sd||1,g:1,lt:Date.now(),mods:m,prevConfig:prev};lvSave();g("cpm")&&g("cpm").remove();
  zgo(sd,null,{m:"g",tm:d.m=="d"?[0,1,0,1]:sd.map((_,i)=>i),...ro,...(m.simul?{simul:1}:{}),...(m.share&&d.m=="d"?{share:1}:{})});
  if(m.noSkills&&BT)BT.p.forEach(seat=>[...seat.dk,...seat.f,...seat.r].forEach(u=>{if(u){u.ab=[];u.ps=[];u.cd=[];u.chg=[]}}));zr()}
 window.mzLeave=()=>{MZW&&MZW();MZW=null;MZH="";MZP="";window.__mzc=null;if(window.LV&&window.LV.g)window.LV=null};
@@ -8245,7 +8252,7 @@ o.onclick=function(e){var b=e.target.closest('[data-y]');if(!b){if(e.target===o)
 if(k=='s'){try{if(typeof SND!=='undefined')SND.toggle()}catch(e){}b.textContent=on()?'🔊 Som: ligado':'🔇 Som: desligado'}
 else if(k=='x')cl();else if(k=='rq'){cl();window.cpRelOpen&&window.cpRelOpen()}else if(k=='onl'){cl();window.cpOpenOnlineHub&&window.cpOpenOnlineHub()}else if(k=='lite'){window.cpToggleLite&&window.cpToggleLite();cl();op()}else{cl();var t=q(k=='p'?'cpchip':'gear');if(t)t.click();else if(k=='p')alert('Entre na conta para abrir o perfil.')}};
 document.body.appendChild(o)}
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-yu]');if(b){e.stopPropagation();e.preventDefault();op()}},true);
+document.addEventListener('click',function(e){if(window.__cpmenu)return;var b=e.target.closest&&e.target.closest('[data-yu]');if(b){e.stopPropagation();e.preventDefault();op()}},true);
 })();
 </script>
 
@@ -9165,7 +9172,7 @@ if(!cfg.hidden&&$("ds_c"))try{unify()}catch(x){console.warn("v2.3",x)}
     
   };
   applyPrefs();
-  window.cpToggleLite=()=>{const enabled=!(window.cpLite||window.cpReduce);window.cpLite=enabled;window.cpReduce=enabled;applyPrefs();try{toast(enabled?"Modo leve ligado: menos animações e efeitos":"Modo leve desligado: efeitos completos")}catch(e){}return enabled};
+  window.cpToggleLite=()=>{const enabled=!(window.cpLite||window.cpReduce);window.cpLite=enabled;window.cpReduce=enabled;applyPrefs();try{toast(enabled?"Modo leve ligado: sem animações, sem música e sem efeitos pesados":"Modo leve desligado: efeitos completos")}catch(e){}return enabled};
   window.cpToggleMotion=window.cpToggleLite;
 
   // Favoritos ficam somente na ficha da carta; a coleção permanece limpa.
@@ -13670,7 +13677,7 @@ window.cpTgCls=function(u,S){try{const g=S&&S.g;if(!g)return"";if(g.e&&g.e===u)r
 window.cpBfChips=function(u){try{const bf=(u&&u.bf||[]).filter(b=>b&&b.k);if(!bf.length)return"";
  const I=typeof BI!=="undefined"?BI:{},bad=b=>((b.k==="at"||b.k==="df")?b.p<0:["po","bl","st","cu","dz","mk"].includes(b.k));
  const nm={at:"Ataque",df:"Defesa",po:"Veneno",bl:"Sangramento",sh:"Escudo",rg:"Regeneração",ls:"Roubo de vida",rf:"Reflexo",ev:"Esquiva",cr:"Crítico",im:"Imunidade",st:"Atordoado",cu:"Silenciado",dz:"Paralisado",tn:"Provocando",mk:"Marcado"};
- const ch=bf.slice(0,4).map(b=>{const t=b.n>=999?"∞":b.n;return`<i class="${bad(b)?"bd":"gd"}" title="${bad(b)?"Debuff":"Buff"}: ${nm[b.k]||b.k} · ${t==="∞"?"permanente":t+" turno(s)"}">${(b.k==="at"||b.k==="df")?(b.p>0?"▲":"▼"):""}${I[b.k]||"✦"}<b>${t}</b></i>`}).join("");
+ const ch=bf.slice(0,4).map(b=>{const t=b.n>=999?"∞":b.n;return`<i class="${bad(b)?"bd":"gd"}" title="${bad(b)?"Debuff":"Buff"}: ${nm[b.k]||b.k} · ${t==="∞"?"permanente":t+" turno(s)"}">${(b.k==="at"||b.k==="df")?`<s>${b.p>0?"▲":"▼"}</s>`:""}<em>${I[b.k]||"✦"}</em><b>${t}</b></i>`}).join("");
  return`<div class="zbfs">${ch}${bf.length>4?`<i class="mr">+${bf.length-4}</i>`:""}</div>`}catch(e){return""}};
 </script>
 <style id="cp-battle-life-css-2026">
@@ -14600,18 +14607,27 @@ function ck(e,u,o){const b=e.target.closest("[data-cpa]");
   if(MODE==="giro"){const bk=q("#cpm-bk");if(bk&&flipEl){bk.innerHTML=back(u,i);flipEl.classList.add("back")}return}
   const s=sk(u,i),bu=q("#cpm-bub");if(pick!==i){pick=i;o.querySelectorAll(".cpm-b").forEach(x=>x.classList.toggle("sel",x===b));if(bu)bu.innerHTML=`<b>${s.ic} ${s.a.n}</b> · <small>recarga ${s.a.rc}${s.a.chargeMode?" · carga":""}</small><br>${s.ds||""}<br><b>${s.a.chargeMode&&!(u.chg&&u.chg[i])?"Toque de novo para começar a carregar":"Toque de novo para usar"}</b>`;return}
   go(i)}}
+/* Foto de perfil na batalha: a mesma da aba Online (window.cpPhoto, definido no módulo Firebase). Sem foto/offline: inicial do nome. */
+function seatUid(B,i){const L=window.LV,P=window.cpPhoto;if(L&&Array.isArray(L.uids))return L.uids[i]||"";if(L&&!L.g&&(L.aUid||L.bUid))return(i===0?L.aUid:L.bUid)||"";if(B.ai&&i===0&&P)return P.uid();return""}
+function seatPhoto(B,i){const P=window.cpPhoto,u=seatUid(B,i);if(!P||!u)return"";const f=P.get(u);if(f===undefined){if(!seatPhoto.w[u]){seatPhoto.w[u]=1;P.load([u],()=>{try{hud()}catch(e){}})}return""}return f}
+seatPhoto.w={};
+function paintAv(z,i){const f=seatPhoto(BT,i),key=f?f.length+":"+f.slice(-12):"i";let av=q(".cpm-av",z);if(av&&av.dataset.k===key)return;const m=((q("b",z)||{}).textContent||"").split("·").pop().trim();if(!av){av=document.createElement("span");av.className="cpm-av";z.prepend(av)}av.dataset.k=key;av.textContent="";if(f){const im=new Image();im.alt="";im.decoding="async";im.src=f;av.append(im)}else av.textContent=(m[0]||"?").toUpperCase()}
 function hud(){try{if(!on()||!BT||zb.hidden)return;const B=BT,zts=[...zb.querySelectorAll(":scope>.zt")];
- zts.forEach(z=>{const rl=q(".rlh",z),zi=q(".zi",z);if(rl&&zi&&rl.parentNode!==zi)zi.prepend(rl);if(!q(".cpm-av",z)){const m=((q("b",z)||{}).textContent||"").split("·").pop().trim(),av=document.createElement("span");av.className="cpm-av";av.textContent=(m[0]||"?").toUpperCase();z.prepend(av)}});
+ const me=B.ai?0:B.v;zts.forEach((z,k)=>{const rl=q(".rlh",z),zi=q(".zi",z);if(rl&&zi&&rl.parentNode!==zi)zi.prepend(rl);paintAv(z,zts.length===2?(k===0?1-me:me):me)});
+  zb.querySelectorAll(".zq[data-seat]").forEach(s=>{const h=q(".zqh",s);if(!h)return;const f=seatPhoto(B,+s.dataset.seat);let av=q(".cpm-avs",h);if(!f){if(av)av.remove();return}const key=f.length+":"+f.slice(-12);if(av&&av.dataset.k===key)return;if(!av){av=document.createElement("span");av.className="cpm-av cpm-avs";h.prepend(av)}av.dataset.k=key;av.textContent="";const im=new Image();im.alt="";im.src=f;av.append(im)});
  const lg=q(".zlog",zb);if(lg){const h=lg.innerHTML.split(/<br\s*\/?>/i);if(h.length>1)lg.innerHTML=h[h.length-1]||"&nbsp;"}
  const sp=q(".zc .zspd",zb);if(sp)sp.dataset.s=sp.textContent.replace(/[^0-9x]/g,"");
  if(zts.length===2&&!PASS){const z=zts[1];if(!q(".cpm-ac",z)){const me=B.ai?0:B.v;if(B.t===me){const n=Math.max((typeof CONFIG!=="undefined"&&CONFIG.acoes)||2,B.ac),sp=document.createElement("span");sp.className="cpm-ac";sp.textContent="⚡ "+"●".repeat(B.ac)+"○".repeat(Math.max(0,n-B.ac));z.prepend(sp)}}}
- zb.querySelectorAll(".zc p.zst").forEach(p=>{const x=p.textContent;if(/ações\s*[●○]/.test(x)||x.indexOf("Toque na carta para agir")===0)p.classList.add("cpm-h")});
+ zb.querySelectorAll(".zc p.zst").forEach(p=>{const x=p.textContent;if(/ações\s*[●○]/.test(x)||x.indexOf("Toque na carta para agir")===0||x.indexOf("Toque numa carta para agir")===0)p.classList.add("cpm-h")});
  const tr=q(".ztrib",zb);if(tr&&/Sem sinergia/.test(tr.textContent))tr.classList.add("cpm-h")}catch(e){}}
 function sync(){try{D.dataset.cpm=MODE;hud();const o=q("#cpm"),ok=on()&&can()&&SEL&&SEL.u&&!SEL.m;
  if(!ok){if(o)o.remove();return}
  if(o&&o.dataset.cpu==SEL.u.id&&o.dataset.cpk===MODE)return;build(SEL.u)}catch(e){console.warn("cpm",e)}}
 {const z0=zr;zr=function(){const r=z0.apply(this,arguments);sync();return r}}
 {const s0=cpZbSet;cpZbSet=function(){const o=q("#cpm");if(o)o.remove();const r=s0.apply(this,arguments);if(o)zb.appendChild(o);hud();return r}}
+/* Garante o HUD do estilo escolhido já no primeiro quadro da batalha (antes da pintura), qualquer que seja o caminho que desenhou a tela. */
+{let busy=0;const need=()=>{if(!on()||!BT||zb.hidden)return false;for(const c of zb.children)if(c.classList&&c.classList.contains("zt")&&!c.querySelector(".cpm-av"))return true;return false};
+new MutationObserver(()=>{if(busy||!need())return;busy=1;try{hud()}finally{busy=0}}).observe(zb,{childList:true,subtree:true})}
 /* ----- Menu: escolha do estilo ----- */
 function paintMenu(b){b.innerHTML='<span class="yr-action-icon">🎴</span><span class="yr-action-copy"><b>Estilo de combate</b><small>'+MODES[MODE][0]+' · como agir com as cartas</small></span><span class="yr-action-arrow">›</span>'}
 function ensureMenu(){const r=q("#yrm");if(!r)return;const y=q(".yb",r)||r;let b=q("[data-cpm-open]",r);if(b)return;
@@ -14639,6 +14655,12 @@ ${N}#zb>.zt .zl{display:block;font-size:.98rem;line-height:1.1;letter-spacing:.0
 ${N}#zb>.zt .cpm-ac{order:3;flex:none;padding:4px 10px;border-radius:999px;background:#ffd36a24;border:1px solid #ffd36a77;color:#ffd36a;font-weight:900;font-size:.85rem;letter-spacing:.08em}
 ${N}#zb>.zt .zi{order:4;flex:none;gap:8px;justify-content:flex-end}
 ${N}#zb>.zt .rlh{display:inline-flex;gap:4px}
+/* barra de vida do overlay da carta: antes herdava altura de 7px do HUD e o texto ficava cortado */
+html #cpm .cpm-zu>.yhp{position:absolute!important;left:0;right:0;top:100%;margin-top:8px;height:20px!important;min-height:20px!important;border-radius:99px}
+html #cpm .cpm-zu>.yhp span{font-size:12px!important;line-height:20px!important}
+/* Menu aberto: nada da aba de baixo (ex.: "×" do deck na Coleção) fica visível ou clicável */
+body:has(#cpmenu) .dkx{display:none!important}
+${N}#zb .cpm-av{overflow:hidden}${N}#zb .cpm-av img{width:100%;height:100%;object-fit:cover;display:block}${N}#zb .cpm-avs{width:22px;height:22px;border-radius:50%;margin-right:6px;flex:none;display:inline-block;vertical-align:middle;border:1px solid #ffffff66}
 ${N}#zb .zlog{margin:0 auto;width:fit-content;max-width:94%;padding:5px 14px;border-radius:999px;background:#0009;border:1px solid #ffffff22;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 ${N}#zb .ztrib{margin:-2px auto;width:fit-content;max-width:94%;padding:4px 12px;border-radius:999px;background:#0008;border:1px solid #ffffff22;font-size:.72rem}
 ${N}#zb .zc{flex:0 0 auto!important;align-content:flex-start!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;grid-template-columns:none!important;align-items:center;gap:8px;padding:10px!important;border-radius:18px;background:linear-gradient(160deg,#241b3f,#0f0f1a);border:1px solid #ffffff1f}
@@ -14696,7 +14718,7 @@ function page(){const st=(window.__cpmStyle&&window.__cpmStyle())||"Órbita";
  <h4>Administração</h4>${row("a","🛠","Ajustes e painel ADM","Configurações avançadas do jogo")}
  <small class="cpmn-c">Criado por Yrogerg</small>`}
 function mark(on){const nv=q(".nv");if(!nv)return;const b=q("[data-yu]",nv);if(!b)return;if(on){nv.querySelectorAll("button.on").forEach(x=>{x.classList.remove("on");x.dataset.cpmWas=1});b.classList.add("on")}else{b.classList.remove("on");nv.querySelectorAll("[data-cpm-was]").forEach(x=>{x.classList.add("on");delete x.dataset.cpmWas})}}
-function close(){const p=q("#cpmenu");if(p)p.remove();mark(0)}
+function close(){const p=q("#cpmenu");if(p)p.remove();D.documentElement.classList.remove("cpmenu-open");mark(0)}
 function open(){close();const nv=q(".nv"),p=D.createElement("div");p.id="cpmenu";
  const z=nv?parseInt(getComputedStyle(nv).zIndex,10):NaN;p.style.zIndex=isFinite(z)?Math.max(1,z-1):8;p.style.bottom=(nv?nv.offsetHeight:64)+"px";
  p.innerHTML=page();
@@ -14707,7 +14729,7 @@ function open(){close();const nv=q(".nv"),p=D.createElement("div");p.id="cpmenu"
   if(k==="rq"){close();window.cpRelOpen&&window.cpRelOpen();return}
   if(k==="onl"){close();window.cpOpenOnlineHub&&window.cpOpenOnlineHub();return}
   const t=D.getElementById(k==="p"?"cpchip":"gear");close();if(t)t.click();else if(k==="p")alert("Entre na conta para abrir o perfil.")};
- D.body.append(p);mark(1)}
+ D.body.append(p);D.documentElement.classList.add("cpmenu-open");mark(1)}
 D.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-yu]");if(t){const y=q("#yrm");if(y)y.remove();if(q("#cpmenu"))close();else open();return}
  if(e.target.closest&&e.target.closest(".nv [data-t]"))close()},true);
 const css=D.createElement("style");css.textContent=`#cpmenu{position:fixed;left:0;right:0;top:0;overflow:auto;background:linear-gradient(170deg,#1c1830,#0d0d14 70%);padding:calc(env(safe-area-inset-top,0px) + 18px) 14px 18px;color:#f4f2ee}
@@ -14719,12 +14741,58 @@ const css=D.createElement("style");css.textContent=`#cpmenu{position:fixed;left:
 .cpmn-row small,.cpmn-tg small{display:block;font-size:.72rem;opacity:.65;margin-top:2px}.cpmn-row u{text-decoration:none;opacity:.5;font-size:1.3rem}
 .cpmn-tg em{width:42px;height:24px;border-radius:12px;background:#ffffff26;position:relative;flex:none}.cpmn-tg em::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
 .cpmn-tg.on em{background:var(--ac,#9d74df)}.cpmn-tg.on em::after{left:21px}
-.cpmn-c{display:block;text-align:center;margin-top:18px;opacity:.5;font-size:.72rem}`;
+.cpmn-c{display:block;text-align:center;margin-top:18px;opacity:.5;font-size:.72rem}
+html.cpmenu-open #m>*:not(.nv),html.cpmenu-open #dkp,html.cpmenu-open #flt{visibility:hidden!important;pointer-events:none!important}`;
 D.head.append(css);
 window.__cpmStyle=()=>{const m={orbita:"Órbita",verso:"Verso",giro:"Giro",classico:"Clássico"};try{return m[localStorage.getItem("cp_cardmode")]||"Órbita"}catch(e){return"Órbita"}};
 })();
 
 </script>
+<style id="cp-lite-ultra">
+/* ===== MODO LEVE EXTREMO · só vale com html.cp-lite · nada aqui muda regras, saves ou nuvem ===== */
+html.cp-lite *,html.cp-lite *::before,html.cp-lite *::after{text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important;will-change:auto!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;background-attachment:scroll!important}
+html.cp-lite #zbg>*,html.cp-lite #zbg canvas{display:none!important}
+html.cp-lite #zbg{background:#12121a!important;filter:none!important}
+html.cp-lite #intro *{filter:none!important}
+html.cp-lite .rays,html.cp-lite .xspn,html.cp-lite .xorb,html.cp-lite .xctr,html.cp-lite .aura,html.cp-lite .rbw,html.cp-lite .ixor,html.cp-lite .ixpl,html.cp-lite .ixrb{display:none!important}
+html.cp-lite #zb .zic,html.cp-lite #zb .zdn{animation:none!important}
+html.cp-lite #cpchip,html.cp-lite .nv,html.cp-lite #cpmenu,html.cp-lite #zb>.zt,html.cp-lite #zb .zc{box-shadow:none!important}
+</style>
+<style id="cp-battle-ui-fix">
+/* ===== Batalha · vida sem corte + buffs/debuffs redesenhados ===== */
+/* 1) a carta recortava (contain:paint) a barra de vida que fica colada na borda de baixo */
+#zb .zu{contain:layout style!important;overflow:visible!important}
+html #zb>.zs .zu>.yhp{margin-top:1px!important;border-radius:99px!important;display:block!important}
+html #zb>.zs .zrow:not(.zrs) .zu>.yhp{height:16px!important;min-height:16px!important}
+html #zb>.zs .zrow:not(.zrs) .zu>.yhp span{font-size:10.5px!important;line-height:16px!important;white-space:nowrap}
+html #zb>.zs .zrs .zu>.yhp,html #zb>.zs .zrs>.zu:not(.zbk):not(.ze)>.yhp{height:11px!important;min-height:11px!important}
+html #zb>.zs .zrs .zu>.yhp span{font-size:8px!important;line-height:11px!important;white-space:nowrap}
+/* 2) buffs/debuffs: selos redondos centralizados no topo da carta, sem faixa larga */
+#zb .zu .zbfs{position:absolute;left:4px;right:4px;top:4px;z-index:40;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:3px;pointer-events:none}
+#zb .zu .zbfs i{position:relative;flex:none;box-sizing:border-box;display:grid;place-items:center;width:19px;height:19px;padding:0;margin:0;border-radius:50%;font-style:normal;font-size:10px;line-height:1;background:#07140bee;border:1.5px solid #4fd36b;color:#fff;box-shadow:0 1px 4px #000c}
+#zb .zu .zbfs i.bd{background:#18070bee;border-color:#f4566a}
+#zb .zu .zbfs i em{font-style:normal;line-height:1}
+#zb .zu .zbfs i s{position:absolute;top:-7px;left:50%;transform:translateX(-50%);text-decoration:none;font-size:8px;line-height:1;color:#7dff9a;text-shadow:0 0 2px #000,0 1px 2px #000}
+#zb .zu .zbfs i.bd s{color:#ff8b9a}
+#zb .zu .zbfs i b{position:absolute;right:-4px;bottom:-4px;min-width:10px;height:10px;padding:0 2px;box-sizing:border-box;border-radius:99px;display:grid;place-items:center;font-size:7px;line-height:1;font-weight:900;color:#06120a;background:#4fd36b;box-shadow:0 0 0 1px #000a}
+#zb .zu .zbfs i.bd b{background:#f4566a;color:#1a0408}
+#zb .zu .zbfs i.mr{background:#000c;border-color:#ffffff66;font-size:7.5px;font-weight:900}
+/* banco (cartas pequenas): selos menores, sem número */
+#zb .zrs .zbfs{top:2px;left:2px;right:2px;gap:2px}
+#zb .zrs .zbfs i{width:11px;height:11px;font-size:6.5px;border-width:1px}
+#zb .zrs .zbfs i b,#zb .zrs .zbfs i s{display:none}
+</style>
+<style id="cp-battle-element-ui">
+/* ===== Vantagem elemental · selo legível embaixo da carta inimiga (seta + multiplicador) + contorno de cor ===== */
+#zb .zu .cp-battle-element-indicator{left:50%!important;top:auto!important;bottom:24px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:3px;width:auto!important;min-width:0!important;height:auto!important;padding:2px 7px 2px 6px!important;border-radius:99px!important;border-width:1.5px!important;font:900 11px/1.1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #000b}
+#zb .zu .cp-battle-element-indicator b{font:inherit;font-size:10px;letter-spacing:-.08em}
+#zb .zu .cp-battle-element-indicator i{font-style:normal;font:inherit;font-size:11px;letter-spacing:0}
+#zb .zu .cp-battle-element-indicator.super,#zb .zu .cp-battle-element-indicator.super_duplo{color:#c6ffd4;background:#0b4a22f2;border-color:#67f58b}
+#zb .zu .cp-battle-element-indicator.fraco,#zb .zu .cp-battle-element-indicator.muito_fraco{color:#ffd0d5;background:#6b1421f2;border-color:#ff5268}
+#zb .zu .cp-battle-element-indicator.neutro{color:#e3e6ec;background:#2b303bf2;border-color:#aab3c2aa}
+#zb .zu.vt:has(.cp-battle-element-indicator.super),#zb .zu.vt:has(.cp-battle-element-indicator.super_duplo){box-shadow:0 0 0 2px #67f58b,0 0 14px #67f58b88!important}
+#zb .zu.vt:has(.cp-battle-element-indicator.fraco),#zb .zu.vt:has(.cp-battle-element-indicator.muito_fraco){box-shadow:0 0 0 2px #ff5268,0 0 14px #ff526888!important}
+</style>
 </body>
 </html>
 
