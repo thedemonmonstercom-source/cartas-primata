@@ -7119,12 +7119,12 @@ const prng=a=>()=>{let t=a+=1831565813;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(
 eng("nb");eng("aDraw",()=>({k:"dr"}));eng("aPlace",(B,u)=>({k:"pl",u:u.id}));eng("aSwap",(B,u,v)=>({k:"sw",u:u.id,v:v.id}));eng("aAtk",(B,u,t)=>({k:"at",u:u.id,target:t.id}));eng("aSk",(B,u,i,g)=>({k:"sk",u:u.id,i,e:g&&g.e&&g.e.id,a:g&&g.a&&g.a.id}));eng("endT",()=>({k:"en"}));
 function lvSend(c){
  const L=window.LV;if(!L)return;
- const command={...c,by:L.me,n:L.qn++,ts:Date.now()};L.lt=command.ts;
+ if(L.cx&&!(L.sn>=0))L.sn=0;const command={...c,by:L.me,n:L.cx?L.sn++:L.qn++,ts:Date.now()};L.lt=command.ts;
  if(!L.ap)L.to=0;lvSave();
  const ref=doc(db,L.g?"mesas":"duelos",L.id),encoded=JSON.stringify(command);
  const previous=L.writeChain||Promise.resolve();
  L.writeChain=previous.then(async()=>{
-  if(window.LV!==L||L.writeFailed)return;
+  if((window.LV!==L&&!L.cx)||L.writeFailed)return;
   let lastError=null;
   for(let attempt=0;attempt<3;attempt++){
    try{await updateDoc(ref,{cm:arrayUnion(encoded)});return}
@@ -7260,7 +7260,7 @@ window.cpCxNet={
  update:(id,f)=>updateDoc(doc(db,"duelos",id),f),
  get:async id=>{const sn=await getDoc(doc(db,"duelos",id));return sn.exists()?sn.data():null},
  resumeId(){try{const r=JSON.parse(L.getItem(CXK)||"null");return r&&U&&r.u===U.uid&&r.id&&Date.now()-(r.t||0)<432e5?r.id:null}catch(e){return null}},
- liveBegin(id,seat,sd){window.LV={id,me:seat,qn:0,q:[],d:0,rr:prng(+sd||1),lt:Date.now(),cx:1}},
+ liveBegin(id,seat,sd){window.LV={id,me:seat,qn:0,sn:0,q:[],d:0,rr:prng(+sd||1),lt:Date.now(),cx:1}},
  liveEnd(){window.LV=null;try{lvDrop()}catch(e){}},
  pull:id=>cxPull(id).catch(()=>{})
 };
@@ -7818,6 +7818,13 @@ sair=function(){if(!confirm("Sair da conta de "+ME.n+"?"))return;cpPresenceStop(
   }
   lvCm=function(d){
     const L=window.LV;if(!L||!Array.isArray(d&&d.cm)||L.desync)return;
+    if(L.cx){ /* xadrez: cada jogador numera as próprias jogadas; aqui só entram as do adversário */
+      const theirs=d.cm.map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(c=>c&&Number.isInteger(c.n)&&c.by!==L.me).sort((a,b)=>a.n-b.n);
+      let gapCx=false;
+      for(const c of theirs){if(c.n<L.qn)continue;if(c.n>L.qn){gapCx=true;break}L.q.push(c);L.qn++}
+      if(gapCx){L.gapMissing=1;lvRetryGap(L)}
+      else{L.gapMissing=0;L.gapTries=0;if(L.gapTimer){clearTimeout(L.gapTimer);L.gapTimer=0}}
+      pump();return}
     const commands=d.cm.map(x=>{try{return JSON.parse(x)}catch(e){return null}}).filter(c=>c&&Number.isInteger(c.n)).sort((a,b)=>a.n-b.n);
     const seqSeen=new Map();
     for(const command of commands){
@@ -13911,12 +13918,12 @@ async function doMove(from,to){
 async function captureFlow(from,to,epCap,seed){
  const N=G.net,n0=N?N.n:0,b=G.board,a=b[from],d=b[epCap>=0?epCap:to];
  if(!a||!d)return;
- const res=await battle(a,d,N?{id:N.id,seat:a.s===N.me?0:1,sd:seed}:null);
+ const res=await battle(a,d,N?{id:N.id,seat:a.s===N.me?0:1,sd:seed,n0}:null);
  if(!G||!G.board)return;
  if(N){
   if(!G.net||G.net.n!==n0)return;           /* o outro aparelho já fechou a jogada */
   const owner=res==="d"?d.s:a.s;
-  if(owner!==N.me){N.wait=1;paintGame();return}}
+  if(owner!==N.me){N.wait=1;paintGame();pollWait();return}}
  return resolveCapture(from,to,epCap,res)}
 async function resolveCapture(from,to,epCap,res){
  const b=G.board,a=b[from],tg=epCap>=0?epCap:to,d=b[tg],dead=[];
@@ -13980,6 +13987,17 @@ async function netPush(){
 async function netStart(){
  const N=G.net;N.n=0;N.tm=Date.now();paintGame();
  try{await NET().update(N.id,{st:JSON.stringify(ser({ph:"mv"})),sn:0,s:"cg"})}catch(e){say("⚠️ Não foi possível iniciar a partida online.")}}
+function abortLocalBattle(){ /* o adversário já fechou a captura: encerra a luta local presa e volta ao tabuleiro */
+ const r=G&&G.eres;if(!r)return;G.eres=null;
+ try{window.cpCxNet&&window.cpCxNet.liveEnd()}catch(e){}
+ try{localStorage.removeItem("cp_bt")}catch(e){}
+ try{BT=null;SEL=null;PASS=0}catch(e){}
+ try{zb.hidden=true;zb.innerHTML="";zb.classList.remove("cxduel")}catch(e){}
+ if(root)root.style.display="";
+ r(null)}
+function pollWait(){ /* quem espera o adversário fechar a captura confere o documento a cada 4 s (caso o aviso em tempo real se perca) */
+ const N=G&&G.net;if(!N||!N.wait)return;clearTimeout(N.wt);
+ N.wt=setTimeout(async()=>{const M=G&&G.net;if(!M||!M.wait)return;try{const d=await NET().get(M.id);if(d&&G&&G.net===M)onNet(d,M.id)}catch(e){}pollWait()},4000)}
 function netCancel(msg){
  const N=G&&G.net;if(N&&N.id&&!G.board)NET()&&NET().update(N.id,{s:"cx"}).catch(()=>{});
  try{NET().unwatch()}catch(e){}
@@ -14004,6 +14022,7 @@ function onNet(d,id){
   G.cards=[ca,cb];G.mode=d.mode;G.bud=d.bud|0;G.rule=d.rule==="bat"?"bat":"mate";P=null}
  const b0=G.board,cn=(b,f)=>b?b.reduce((n,p)=>n+(p&&f(p)?1:0),0):-1,pc0=cn(b0,()=>1),pn0=cn(b0,p=>p.t==="p");
  if(!adopt(st)){say("⚠️ Estado da partida inválido.");return}
+ if(st.ph!=="bt")abortLocalBattle();
  if(pc0<0){if(st.n===0)snd("cxStart")}else if(st.ph!=="bt"){const pc1=cn(G.board,()=>1);if(pc1<pc0)snd("cxCapture");else if(cn(G.board,p=>p.t==="p")<pn0)snd("cxPromo");else snd("cxMove")}
  if(st.ph==="bt"&&st.bt&&!G.over){
   if(N.btn===st.n)return;N.btn=st.n;G.busy=true;paintGame();
@@ -14088,7 +14107,7 @@ async function battle(a,d,net){
  reveal(a);reveal(d);
  let r=null;
  if(typeof zgo==="function"&&typeof BT!=="undefined")r=await engineBattle(a,d,net);
- if(!r||!r.a||!r.d)return simBattle(a,d);
+ if(!r||!r.a||!r.d){if(net&&(!G||!G.net||G.net.n!==net.n0))return"x"; /* luta abortada: o outro aparelho já fechou a captura */return simBattle(a,d)}
  const save=(p,x)=>{p.hp=Math.max(0,Math.min(x.hp,p.mx));p.bf=(x.bf||[]).filter(b=>b&&b.n>0).map(b=>({...b}))};
  save(a,r.a);save(d,r.d);
  const aA=r.a.hp>0,dA=r.d.hp>0;
